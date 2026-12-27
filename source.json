@@ -1,0 +1,34 @@
+{
+  "name": "Proyecto Trading",
+  "identifier": "com.acuna.proyectotrading.source",
+  "subtitle": "Actualizaciones oficiales de Proyecto Trading",
+  "iconURL": "https://raw.githubusercontent.com/acunamusiccontact-bot/ProyectoTrading-iOS/main/icon.png",
+  "apps": [
+    {
+      "name": "Proyecto Trading",
+      "bundleIdentifier": "com.acuna.proyectotrading",
+      "developerName": "Acuña",
+      "subtitle": "Copiloto financiero, patrones y espejo en vivo",
+      "localizedDescription": "App nativa iOS conectada a Supabase con watchlist, mapa de calor, búsqueda con banderas y seguimiento de patrones.",
+      "iconURL": "https://raw.githubusercontent.com/acunamusiccontact-bot/ProyectoTrading-iOS/main/icon.png",
+      "tintColor": "#3DBDF9",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-27T04:40:09Z",
+          "localizedDescription": "Versión inicial v0.1.0: 4 pestañas, 6 familias de patrones, ventanas editables y motor 20s.",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.1.0/ProyectoTrading_v0.1.0.ipa",
+          "size": 519917,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
