@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1",
-  "notes": "Lanzamiento Web App / PWA con ícono invertido (Rojo-Verde-Rojo) y espejo en vivo.",
-  "updated_at": "2026-12-27T07:24:34Z"
+  "version": "0.2.2",
+  "notes": "v0.2.2: Réplica visual 1:1 de la interfaz Swift (SVG SF Symbols, cero emojis, mismo Theme, slider de Mapa de Calor, glosario picable, Matriz de Calibración y Ventanas).",
+  "updated_at": "2026-12-27T07:30:43Z"
 }

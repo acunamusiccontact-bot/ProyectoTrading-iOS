@@ -6,29 +6,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Trading Web" />
-  <meta name="theme-color" content="#000000" />
-  <title>Proyecto Trading Web</title>
+  <meta name="theme-color" content="#0a0d14" />
+  <title>Proyecto Trading</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <style>
     :root {
-      --bg: #000000;
-      --card: #14161b;
-      --card2: #1c1f26;
+      --bg: #0a0d14;
+      --card: #171c29;
+      --card2: #212938;
       --border: rgba(255,255,255,0.08);
-      --text: #f5f7fa;
-      --muted: #8e96a4;
+      --text: #f5f7fb;
+      --muted: #8f98a8;
       --cyan: #3dbdf9;
-      --green: #30d158;
-      --red: #ff453a;
-      --yellow: #ffd60a;
+      --green: #21d48c;
+      --red: #f54a6b;
+      --yellow: #fabf2e;
       --orange: #ff9f0a;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       overscroll-behavior-y: contain;
     }
     body {
@@ -40,109 +40,113 @@
       position: sticky; top: 0; z-index: 20;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 12px 16px 10px;
-      background: rgba(0,0,0,0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(10,13,20,0.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
-    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .topbar h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
     .top-actions { display: flex; align-items: center; gap: 8px; }
     .ver-pill {
       display: inline-flex; align-items: center; gap: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-      border: 1px solid rgba(48,209,88,0.45); color: var(--green); background: rgba(48,209,88,0.14);
+      border: 1px solid rgba(33,212,140,0.45); color: var(--green); background: rgba(33,212,140,0.14);
       cursor: pointer;
     }
-    .ver-pill.outdated {
-      border-color: rgba(255,159,10,0.65); color: var(--orange); background: rgba(255,159,10,0.2);
-    }
-    .ver-pill.neutral {
-      border-color: var(--border); color: var(--muted); background: rgba(255,255,255,0.06);
-    }
-    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .ver-pill.outdated { border-color: rgba(255,159,10,0.7); color: var(--orange); background: rgba(255,159,10,0.2); }
+    .ver-pill.neutral { border-color: var(--border); color: var(--muted); background: var(--card); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .svg-ico { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; fill: currentColor; }
+    .svg-ico-sm { width: 13px; height: 13px; display: inline-block; flex-shrink: 0; fill: currentColor; }
     .icon-btn {
-      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--cyan);
-      border-radius: 999px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); color: var(--cyan);
+      border-radius: 999px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer;
     }
-    .main { padding: 12px 14px 20px; max-width: 720px; margin: 0 auto; }
+    .main { padding: 12px 14px 20px; max-width: 740px; margin: 0 auto; }
+    .sync-bar { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
     .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
-      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--card); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+      flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
     }
-    .chip.active { background: rgba(61,189,249,0.18); color: var(--cyan); border-color: rgba(61,189,249,0.5); }
+    .chip.active { background: rgba(61,189,249,0.22); color: #fff; border-color: var(--cyan); }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
       padding: 13px; margin-bottom: 10px;
     }
+    .asset-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .ticker { font-size: 16px; font-weight: 800; }
     .sub { font-size: 12px; color: var(--muted); }
     .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .badge {
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.2px;
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800;
     }
-    .b-green { background: rgba(48,209,88,0.16); color: var(--green); }
-    .b-red { background: rgba(255,69,58,0.16); color: var(--red); }
-    .b-yellow { background: rgba(255,214,10,0.16); color: var(--yellow); }
+    .b-green { background: rgba(33,212,140,0.16); color: var(--green); }
+    .b-red { background: rgba(245,74,107,0.16); color: var(--red); }
+    .b-yellow { background: rgba(250,191,46,0.16); color: var(--yellow); }
     .b-cyan { background: rgba(61,189,249,0.16); color: var(--cyan); }
     .b-orange { background: rgba(255,159,10,0.18); color: var(--orange); }
-    .dual-box { margin-top: 8px; display: grid; gap: 7px; }
-    .dual-tech, .dual-plain {
-      padding: 9px 10px; border-radius: 10px; font-size: 13px; line-height: 1.38;
-      background: rgba(255,255,255,0.04);
-    }
+    .dual-box { margin-top: 9px; display: grid; gap: 7px; }
+    .dual-tech, .dual-plain { padding: 9px 10px; border-radius: 10px; font-size: 13px; line-height: 1.38; background: rgba(255,255,255,0.035); }
     .lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 3px; display: block; }
     .lbl-cyan { color: var(--cyan); }
     .lbl-green { color: var(--green); }
     .lbl-yellow { color: var(--yellow); }
     .lbl-orange { color: var(--orange); }
+    .gloss-chip {
+      font-size: 10.5px; font-weight: 700; color: var(--cyan); background: rgba(61,189,249,0.14);
+      border: 0; border-radius: 999px; padding: 3px 8px; cursor: pointer;
+    }
     .btn {
       border: 0; border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn-cyan { background: rgba(61,189,249,0.18); color: var(--cyan); }
-    .btn-green { background: rgba(48,209,88,0.18); color: var(--green); }
+    .btn-green { background: var(--green); color: #05110b; }
     .btn-orange { background: var(--orange); color: #000; }
-    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); }
+    .btn-ghost { background: var(--card2); color: var(--text); }
     .heat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .heat-tile {
       border-radius: 13px; padding: 13px; border: 1px solid var(--border); cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 86px;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 92px;
     }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .slider-wrap input[type=range] { flex: 1; accent-color: var(--cyan); }
     .search-input {
       width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--card); color: var(--text); font-size: 14px; outline: none; margin-bottom: 10px;
     }
     canvas.chart {
-      width: 100%; height: 210px; display: block; border-radius: 12px;
-      background: #0b0d11; border: 1px solid var(--border);
+      width: 100%; height: 220px; display: block; border-radius: 12px;
+      background: #0d111a; border: 1px solid var(--border);
     }
     .sources-toggle {
       width: 100%; margin-top: 9px; padding: 8px 10px; border-radius: 9px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
-      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     }
-    .source-item {
-      margin-top: 7px; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.05);
-    }
-    .source-link {
-      display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
-      color: var(--cyan); font-size: 11.5px; font-weight: 700; text-decoration: none;
-    }
+    .source-item { margin-top: 7px; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.035); border: 1px solid var(--border); }
+    .source-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--cyan); font-size: 11.5px; font-weight: 700; text-decoration: none; }
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
     .stat-val { font-size: 17px; font-weight: 800; }
+    .matrix-grid { display: grid; grid-template-columns: 44px repeat(6, 1fr); gap: 3px; margin-top: 8px; }
+    .m-cell { border-radius: 5px; padding: 5px 2px; text-align: center; font-size: 10px; font-weight: 700; }
+    .m-hit { background: var(--green); color: #04120a; }
+    .m-miss { background: var(--card2); color: var(--muted); }
+    .win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .win-cell { background: rgba(255,255,255,0.035); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11px; }
+    .win-cell.sel { border-color: var(--cyan); background: rgba(61,189,249,0.14); }
     .tabbar {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
-      background: rgba(10,11,14,0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(14,18,27,0.95); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
     }
     .tab {
@@ -150,15 +154,14 @@
       align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
     }
     .tab.active { color: var(--cyan); }
-    .tab-ico { font-size: 18px; line-height: 1; }
     .modal-bg {
       position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72);
       display: none; align-items: flex-end; justify-content: center;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 720px; max-height: 86vh; overflow-y: auto;
-      background: #0d0f13; border-top-left-radius: 20px; border-top-right-radius: 20px;
+      width: 100%; max-width: 740px; max-height: 86vh; overflow-y: auto;
+      background: var(--bg); border-top-left-radius: 20px; border-top-right-radius: 20px;
       border-top: 1px solid var(--border); padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
     }
     .step-row { display: flex; gap: 9px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.4; }
@@ -168,32 +171,43 @@
     }
     .toast {
       position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom));
-      z-index: 60; background: #1e2430; color: #fff; border: 1px solid rgba(61,189,249,0.45);
+      z-index: 60; background: var(--card2); color: #fff; border: 1px solid rgba(61,189,249,0.5);
       padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
       opacity: 0; pointer-events: none; transition: opacity 0.2s;
     }
     .toast.show { opacity: 1; }
-    .win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .win-cell { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11px; }
-    .win-cell.sel { border-color: rgba(61,189,249,0.6); background: rgba(61,189,249,0.12); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <h1 id="pageTitle">Watchlist</h1>
     <div class="top-actions">
-      <button id="verBadge" class="ver-pill neutral" onclick="openVersionModal()">v.0.2.1</button>
-      <button class="icon-btn" title="Refrescar" onclick="loadAll(true)">↻</button>
+      <button id="verBadge" class="ver-pill neutral" onclick="openVersionModal()">v.0.2.2</button>
+      <button class="icon-btn" title="Refrescar" onclick="loadAll(true)">
+        <svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 6h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
     </div>
   </header>
 
   <main id="app" class="main"></main>
 
   <nav class="tabbar">
-    <button class="tab active" data-tab="watchlist" onclick="setTab('watchlist')"><span class="tab-ico">📋</span>Watchlist</button>
-    <button class="tab" data-tab="heatmap" onclick="setTab('heatmap')"><span class="tab-ico">🔥</span>Calor</button>
-    <button class="tab" data-tab="search" onclick="setTab('search')"><span class="tab-ico">📈</span>Análisis</button>
-    <button class="tab" data-tab="tracking" onclick="setTab('tracking')"><span class="tab-ico">🎯</span>Seguimiento</button>
+    <button class="tab active" data-tab="watchlist" onclick="setTab('watchlist')">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 17h18v2H3v-2zm0-4 5.5-5.5 4 4L21 3l1.4 1.4-9.9 9.9-4-4L4.4 14.4 3 13z"/></svg>
+      <span>Watchlist</span>
+    </button>
+    <button class="tab" data-tab="heatmap" onclick="setTab('heatmap')">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 3h5v5H3V3zm6.5 0h5v5h-5V3zM16 3h5v5h-5V3zM3 9.5h5v5H3v-5zm6.5 0h5v5h-5v-5zM16 9.5h5v5h-5v-5zM3 16h5v5H3v-5zm6.5 0h5v5h-5v-5zM16 16h5v5h-5v-5z"/></svg>
+      <span>Mapa Calor</span>
+    </button>
+    <button class="tab" data-tab="search" onclick="setTab('search')">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <span>Buscar</span>
+    </button>
+    <button class="tab" data-tab="tracking" onclick="setTab('tracking')">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-3.6L4 21V5a2 2 0 0 1 2-2z"/></svg>
+      <span>Seguimiento</span>
+    </button>
   </nav>
 
   <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
@@ -204,7 +218,25 @@
 <script>
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
-const LOCAL_VERSION = "0.2.1";
+const LOCAL_VERSION = "0.2.2";
+
+const SVG_LOCK = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>`;
+const SVG_INFO = `<svg class="svg-ico" style="width:17px;height:17px;" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
+const SVG_EXT  = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>`;
+const SVG_BOOK = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-3.6L4 21V5a2 2 0 0 1 2-2z"/></svg>`;
+const SVG_STAR = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>`;
+const SVG_SLID = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zm0-12v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>`;
+
+const LOOKBACK_DEFAULTS = {
+  candle_5m: "8h", candle_15m: "8h", candle_1h: "15d", candle_4h: "1m", candle_1d: "1y",
+};
+const LOOKBACK_SPECS = [
+  { engine: "candle_5m", label: "Velas 5m", rec: "8h", choices: [["8h","8h"],["1d","1D"],["3d","3D"]] },
+  { engine: "candle_15m", label: "Velas 15m", rec: "8h", choices: [["8h","8h"],["2d","2D"],["5d","5D"]] },
+  { engine: "candle_1h", label: "Velas 1h", rec: "15d", choices: [["7d","7D"],["15d","15d"],["1m","1M"]] },
+  { engine: "candle_4h", label: "Velas 4h", rec: "1m", choices: [["15d","15d"],["1m","1M"],["3m","3M"]] },
+  { engine: "candle_1d", label: "Velas 1D", rec: "1y", choices: [["6m","6M"],["1y","1A"],["5y","5A"]] },
+];
 
 const STATE = {
   tab: "watchlist",
@@ -212,8 +244,13 @@ const STATE = {
   selectedTicker: "NVDA",
   searchQuery: "",
   chartTf: "1d",
+  heatTf: "1d",
+  heatSlider: 1.0,
   trackFilter: "all",
+  showMatrix: false,
+  lookback: JSON.parse(localStorage.getItem("pt_lookback_v1") || "null") || { ...LOOKBACK_DEFAULTS },
   expandedSources: {},
+  selectedGlossary: {},
   categories: [],
   assets: [],
   news: [],
@@ -230,39 +267,28 @@ const STATE = {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 }
-
 function toast(msg) {
   const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300);
 }
-
 function parseJsonField(v, fallback) {
   if (v == null) return fallback;
   if (typeof v === "object") return v;
   try { return JSON.parse(v); } catch { return fallback; }
 }
-
 function cmpSemver(a, b) {
   const pa = String(a || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
   const pb = String(b || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
   const n = Math.max(pa.length, pb.length);
-  for (let i = 0; i < n; i++) {
-    const va = pa[i] || 0, vb = pb[i] || 0;
-    if (va !== vb) return va > vb ? 1 : -1;
-  }
+  for (let i = 0; i < n; i++) { const va = pa[i] || 0, vb = pb[i] || 0; if (va !== vb) return va > vb ? 1 : -1; }
   return 0;
 }
-
 function shortDate(iso) {
   if (!iso) return "";
   const d = new Date(iso);
-  if (isNaN(d)) return String(iso).slice(0, 10);
-  return d.toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return isNaN(d) ? String(iso).slice(0, 10) : d.toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
-
 function countdown(iso) {
   if (!iso) return "";
   const diff = new Date(iso).getTime() - Date.now();
@@ -274,48 +300,37 @@ function countdown(iso) {
   if (hrs < 48) return `${hrs}h ${mins % 60}m`;
   return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
 }
-
 function engineBadge(et) {
-  const map = {
-    candle_5m: "Vela 5m", candle_15m: "Vela 15m", candle_1h: "Vela 1h",
-    candle_4h: "Vela 4h", candle_1d: "Vela 1D",
-    macro_1w: "Macro 1 Sem", macro_2w: "Macro 2 Sem", macro_1m: "Macro 1 Mes",
-  };
-  return map[et] || et || "Señal";
+  return ({
+    candle_5m:"5m", candle_15m:"15m", candle_1h:"1h", candle_4h:"4h", candle_1d:"1D",
+    macro_1w:"Macro 1 Sem", macro_2w:"Macro 2 Sem", macro_1m:"Macro 1 Mes",
+  })[et] || et || "Señal";
 }
-
-function lightBadge(tl) {
+function lightBadge(tl, withLabel = false) {
   const s = String(tl || "yellow").toLowerCase();
-  if (s === "green") return `<span class="badge b-green"><span class="dot"></span>VERDE</span>`;
-  if (s === "red") return `<span class="badge b-red"><span class="dot"></span>ROJO</span>`;
-  return `<span class="badge b-yellow"><span class="dot"></span>AMARILLO</span>`;
+  const cls = s === "green" ? "b-green" : (s === "red" ? "b-red" : "b-yellow");
+  const txt = s === "green" ? "VERDE" : (s === "red" ? "ROJO" : "AMARILLO");
+  return `<span class="badge ${cls}" style="padding:3px 6px;"><span class="dot"></span>${withLabel ? txt : ""}</span>`;
 }
-
 async function sbGet(path) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
-    cache: "no-store",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, cache: "no-store",
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-
 async function sbPatch(path, body) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method: "PATCH",
-    headers: {
-      apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json", Prefer: "return=minimal",
-    },
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify(body),
   });
   if (!r.ok) throw new Error(`PATCH HTTP ${r.status}`);
 }
-
 async function checkRemoteVersion(manual = false) {
   try {
     const r = await fetch(`./pwa_version.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) throw new Error("no ver");
+    if (!r.ok) throw new Error();
     const j = await r.json();
     STATE.remoteVer = j.version || LOCAL_VERSION;
     STATE.remoteNotes = j.notes || "";
@@ -323,78 +338,36 @@ async function checkRemoteVersion(manual = false) {
     STATE.checkedVer = true;
     renderVersionBadge();
     if (manual) toast(STATE.hasUpdate ? `Nueva v.${STATE.remoteVer} lista` : "App actualizada");
-  } catch {
-    STATE.checkedVer = false;
-    renderVersionBadge();
-  }
+  } catch { STATE.checkedVer = false; renderVersionBadge(); }
 }
-
 function renderVersionBadge() {
   const el = document.getElementById("verBadge");
   if (!el) return;
-  if (STATE.hasUpdate) {
-    el.className = "ver-pill outdated";
-    el.innerHTML = `⬇ v.${esc(LOCAL_VERSION)} · Actualizar`;
-  } else if (STATE.checkedVer) {
-    el.className = "ver-pill";
-    el.innerHTML = `<span class="dot"></span>v.${esc(LOCAL_VERSION)}`;
-  } else {
-    el.className = "ver-pill neutral";
-    el.textContent = `v.${LOCAL_VERSION}`;
-  }
+  if (STATE.hasUpdate) { el.className = "ver-pill outdated"; el.innerHTML = `v.${esc(LOCAL_VERSION)} · Actualizar`; }
+  else if (STATE.checkedVer) { el.className = "ver-pill"; el.innerHTML = `<span class="dot"></span>v.${esc(LOCAL_VERSION)}`; }
+  else { el.className = "ver-pill neutral"; el.textContent = `v.${esc(LOCAL_VERSION)}`; }
 }
-
 async function forcePwaReload() {
-  toast("Actualizando a la última versión...");
+  toast("Actualizando...");
   try {
-    if ("caches" in window) {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((k) => caches.delete(k)));
-    }
-    if ("serviceWorker" in navigator) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map((r) => r.update().catch(() => {})));
-    }
+    if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
+    if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map((r) => r.update().catch(() => {}))); }
   } catch {}
-  const u = new URL(window.location.href);
-  u.searchParams.set("v", String(Date.now()));
-  window.location.replace(u.toString());
+  const u = new URL(window.location.href); u.searchParams.set("v", String(Date.now())); window.location.replace(u.toString());
 }
-
 function openVersionModal() {
   const up = STATE.hasUpdate;
   openModal(`
-    <div class="row" style="margin-bottom:12px;">
-      <strong style="font-size:17px;">Versión de la App Web</strong>
-      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
-    </div>
-    <div class="card">
-      <div class="row">
-        <div>
-          <div class="sub">INSTALADA</div>
-          <div class="mono" style="font-size:19px;font-weight:800;color:${up ? "var(--orange)" : "var(--green)"};">v.${esc(LOCAL_VERSION)}</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="sub">ÚLTIMA EN GITHUB</div>
-          <div class="mono" style="font-size:19px;font-weight:800;color:var(--cyan);">v.${esc(STATE.remoteVer || LOCAL_VERSION)}</div>
-        </div>
-      </div>
-    </div>
-    ${up ? `
-      <div class="card">
-        <span class="lbl lbl-orange">QUÉ TRAE LA NUEVA VERSIÓN</span>
-        <div style="font-size:13px;line-height:1.4;">${esc(STATE.remoteNotes || "Mejoras nuevas listas en GitHub.")}</div>
-        <button class="btn btn-orange" style="width:100%;margin-top:12px;padding:11px;" onclick="forcePwaReload()">⬇ Actualizar ahora al instante</button>
-      </div>
-    ` : `
-      <div class="card" style="font-size:13px;color:rgba(255,255,255,0.86);">
-        Tu Web App coincide con la última versión en GitHub. Cuando Diego publique cambios nuevos, aquí mismo te aparecerá el botón para recargar al instante sin conectar ningún cable.
-      </div>
-    `}
-    <button class="btn btn-cyan" style="width:100%;padding:11px;" onclick="checkRemoteVersion(true).then(openVersionModal)">↻ Comprobar actualizaciones ahora</button>
+    <div class="row" style="margin-bottom:12px;"><strong style="font-size:17px;">Versión de la App Web</strong><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
+    <div class="card"><div class="row">
+      <div><div class="sub">INSTALADA</div><div class="mono" style="font-size:19px;font-weight:800;color:${up?"var(--orange)":"var(--green)"};">v.${esc(LOCAL_VERSION)}</div></div>
+      <div style="text-align:right;"><div class="sub">ÚLTIMA EN GITHUB</div><div class="mono" style="font-size:19px;font-weight:800;color:var(--cyan);">v.${esc(STATE.remoteVer || LOCAL_VERSION)}</div></div>
+    </div></div>
+    ${up ? `<div class="card"><span class="lbl lbl-orange">QUÉ TRAE LA NUEVA VERSIÓN</span><div style="font-size:13px;">${esc(STATE.remoteNotes)}</div><button class="btn btn-orange" style="width:100%;margin-top:12px;padding:11px;" onclick="forcePwaReload()">Actualizar ahora al instante</button></div>`
+           : `<div class="card" style="font-size:13px;color:rgba(255,255,255,0.86);">Tu Web App coincide con la última versión en GitHub.</div>`}
+    <button class="btn btn-cyan" style="width:100%;padding:11px;" onclick="checkRemoteVersion(true).then(openVersionModal)">Comprobar actualizaciones ahora</button>
   `);
 }
-
 async function loadAll(showFeedback = false) {
   try {
     const [cats, assets, news, preds, reacts] = await Promise.all([
@@ -406,55 +379,32 @@ async function loadAll(showFeedback = false) {
     ]);
     STATE.categories = cats || [];
     STATE.assets = assets || [];
-    STATE.news = (news || []).map((n) => ({
-      ...n,
-      glossary: parseJsonField(n.glossary, []),
-      traceability: parseJsonField(n.traceability, {}),
-    }));
-    STATE.predictions = (preds || []).map((p) => ({
-      ...p,
-      traceability: parseJsonField(p.traceability, {}),
-      calibration_matrix: parseJsonField(p.calibration_matrix, []),
-    }));
+    STATE.news = (news || []).map((n) => ({ ...n, glossary: parseJsonField(n.glossary, []), traceability: parseJsonField(n.traceability, {}) }));
+    STATE.predictions = (preds || []).map((p) => ({ ...p, traceability: parseJsonField(p.traceability, {}), calibration_matrix: parseJsonField(p.calibration_matrix, []) }));
     STATE.reactions = reacts || [];
     STATE.lastSync = new Date();
     if (showFeedback) toast("Datos actualizados");
     render();
     if (STATE.tab === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
-  } catch (e) {
-    if (showFeedback) toast("Sin conexión con Supabase");
-  }
+  } catch { if (showFeedback) toast("Sin conexión con Supabase"); }
 }
-
 async function loadCandles(ticker, tf) {
   if (!ticker) return;
-  const key = `${ticker}_${tf}`;
   try {
     const rows = await sbGet(`price_candles?select=ts_utc,open,high,low,close,volume&ticker=eq.${encodeURIComponent(ticker)}&timeframe=eq.${encodeURIComponent(tf)}&order=ts_utc.desc&limit=120`);
-    STATE.candlesByTicker[key] = (rows || []).reverse();
-    if (STATE.tab === "search" && STATE.selectedTicker === ticker && STATE.chartTf === tf) {
-      drawChart();
-    }
+    STATE.candlesByTicker[`${ticker}_${tf}`] = (rows || []).reverse();
+    if (STATE.tab === "search" && STATE.selectedTicker === ticker && STATE.chartTf === tf) drawChart();
   } catch {}
 }
-
 function setTab(t) {
   STATE.tab = t;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
-  const titles = { watchlist: "Watchlist", heatmap: "Mapa de Calor", search: "Buscar y Análisis", tracking: "Seguimiento" };
-  document.getElementById("pageTitle").textContent = titles[t] || "Proyecto Trading";
+  document.getElementById("pageTitle").textContent = ({ watchlist:"Watchlist", heatmap:"Mapa Calor", search:"Buscar", tracking:"Seguimiento" })[t];
   render();
   if (t === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
 }
-
-function openModal(html) {
-  document.getElementById("modalBody").innerHTML = html;
-  document.getElementById("modalBg").classList.add("open");
-}
-
-function closeModal() {
-  document.getElementById("modalBg").classList.remove("open");
-}
+function openModal(html) { document.getElementById("modalBody").innerHTML = html; document.getElementById("modalBg").classList.add("open"); }
+function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
 
 function openTraceModal(title, tl, trace, extra = {}) {
   const tr = trace || {};
@@ -462,217 +412,118 @@ function openTraceModal(title, tl, trace, extra = {}) {
   const steps = Array.isArray(tr.steps) ? tr.steps : [];
   const relNews = Array.isArray(tr.related_news) ? tr.related_news : [];
   openModal(`
-    <div class="row" style="margin-bottom:10px;">
-      ${lightBadge(tl)}
-      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
-    </div>
+    <div class="row" style="margin-bottom:10px;">${lightBadge(tl, true)}<button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
     <div style="font-size:16px;font-weight:800;margin-bottom:12px;">${esc(title)}</div>
     ${tr.verified_reality ? `<div class="card"><span class="lbl lbl-green">REALIDAD VERIFICADA</span><div style="font-size:13px;">${esc(tr.verified_reality)}</div></div>` : ""}
     ${extra.bias ? `<div class="card"><span class="lbl lbl-yellow">SESGO EDITORIAL / TONO</span><div style="font-size:13px;">${esc(extra.bias)}</div></div>` : ""}
-    ${causes.length ? `
-      <div class="card">
-        <span class="lbl lbl-cyan">TOP 3 CAUSAS CON DATOS REALES</span>
-        ${causes.map((c, i) => `<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(c)}</div></div>`).join("")}
-      </div>
-    ` : ""}
-    ${steps.length ? `
-      <div class="card">
-        <div class="row">
-          <span class="lbl lbl-cyan" style="margin:0;">LÍNEA DE PENSAMIENTO (CROSS-REFERENCING)</span>
-          <span class="badge ${steps.length >= 5 ? "b-green" : "b-yellow"}">${steps.length} pasos</span>
-        </div>
-        ${steps.map((s, i) => `<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(s)}</div></div>`).join("")}
-      </div>
-    ` : ""}
-    ${relNews.length ? `
-      <div class="card">
-        <div class="row">
-          <span class="lbl lbl-cyan" style="margin:0;">FUENTES Y NOTICIAS DE RESPALDO</span>
-          <span class="badge b-green">${relNews.length} fuentes</span>
-        </div>
-        ${relNews.map((n) => `
-          <div class="source-item">
-            <div class="row" style="margin-bottom:4px;">
-              <span class="badge b-cyan">${esc(n.source || "Fuente")}</span>
-              <span class="sub">${esc(shortDate(n.published_at))}</span>
-            </div>
-            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${esc(n.title)}</div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.38;">${esc(n.summary)}</div>
-            ${n.url ? `<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">↗ Abrir noticia original</a>` : ""}
-          </div>
-        `).join("")}
-      </div>
-    ` : ""}
-    ${extra.sourceUrl ? `<a class="btn btn-cyan" style="width:100%;text-decoration:none;padding:11px;" href="${esc(extra.sourceUrl)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : ""}
+    ${causes.length ? `<div class="card"><span class="lbl lbl-cyan">TOP 3 CAUSAS CON DATOS REALES</span>${causes.map((c,i)=>`<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(c)}</div></div>`).join("")}</div>` : ""}
+    ${steps.length ? `<div class="card"><div class="row"><span class="lbl lbl-cyan" style="margin:0;">LÍNEA DE PENSAMIENTO (CROSS-REFERENCING)</span><span class="badge ${steps.length>=5?"b-green":"b-yellow"}">${steps.length} pasos</span></div>${steps.map((s,i)=>`<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(s)}</div></div>`).join("")}</div>` : ""}
+    ${relNews.length ? `<div class="card"><div class="row"><span class="lbl lbl-cyan" style="margin:0;">FUENTES Y NOTICIAS DE RESPALDO</span><span class="badge b-green">${relNews.length} fuentes</span></div>${relNews.map((n)=>`<div class="source-item"><div class="row"><span class="badge b-cyan">${esc(n.source||"Fuente")}</span><span class="sub">${esc(shortDate(n.published_at))}</span></div><div style="font-size:13px;font-weight:700;margin-top:4px;">${esc(n.title)}</div><div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:3px;">${esc(n.summary)}</div>${n.url?`<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir noticia original</a>`:""}</div>`).join("")}</div>` : ""}
+    ${extra.sourceUrl ? `<a class="btn btn-cyan" style="width:100%;text-decoration:none;padding:11px;" href="${esc(extra.sourceUrl)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>` : ""}
   `);
 }
 
 function openAssetModal(ticker) {
-  const a = STATE.assets.find((x) => x.ticker === ticker);
-  if (!a) return;
-  const aNews = STATE.news.filter((n) => n.ticker === ticker || n.scope === "macro").slice(0, 12);
-  const suppliers = parseJsonField(a.suppliers, []);
-  const competitors = parseJsonField(a.competitors, []);
+  const a = STATE.assets.find((x) => x.ticker === ticker); if (!a) return;
+  const aNews = STATE.news.filter((n) => n.ticker === ticker || n.scope === "macro").slice(0, 14);
+  const sup = parseJsonField(a.suppliers, []), comp = parseJsonField(a.competitors, []);
   openModal(`
     <div class="row" style="margin-bottom:10px;">
-      <div>
-        <div style="font-size:20px;font-weight:800;">${esc(a.ticker)} · ${esc(a.name)}</div>
-        <div class="sub">Precio: $${Number(a.last_price || 0).toFixed(2)} · ATR 14d: ${Number(a.atr_pct_14d || 0).toFixed(2)}%</div>
-      </div>
+      <div><div style="font-size:20px;font-weight:800;">${esc(a.ticker)} · ${esc(a.name)}</div><div class="sub">$${Number(a.last_price||0).toFixed(2)} · ATR 14d: ${Number(a.atr_pct_14d||0).toFixed(2)}% · ${esc(a.local_currency||"USD")}</div></div>
       <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
     </div>
     <div class="card">
-      <div class="row-wrap">
-        <span class="badge b-cyan">Proveedores: ${esc(suppliers.join(", ") || "—")}</span>
-        <span class="badge b-yellow">Competencia: ${esc(competitors.join(", ") || "—")}</span>
-      </div>
-      <button class="btn btn-cyan" style="width:100%;margin-top:10px;" onclick="STATE.selectedTicker='${esc(a.ticker)}';closeModal();setTab('search');">📈 Ver gráfica y predicciones de ${esc(a.ticker)}</button>
+      <div class="row-wrap"><span class="badge b-cyan">Proveedores: ${esc(sup.join(", ")||"—")}</span><span class="badge b-yellow">Competencia: ${esc(comp.join(", ")||"—")}</span></div>
+      <button class="btn btn-cyan" style="width:100%;margin-top:10px;" onclick="STATE.selectedTicker='${esc(a.ticker)}';closeModal();setTab('search');">Ver gráfica y predicciones de ${esc(a.ticker)}</button>
     </div>
-    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:10px 0 6px;">NOTICIAS RECIENTES (${aNews.length})</div>
-    ${aNews.map((n, idx) => `
-      <div class="card">
-        <div class="row">
-          ${lightBadge(n.traffic_light)}
-          <span class="sub">${esc(n.source_id || "")} · ${esc(shortDate(n.published_at))}</span>
+    ${aNews.map((n) => {
+      const gloss = Array.isArray(n.glossary) ? n.glossary : [];
+      const selTerm = STATE.selectedGlossary[n.id];
+      return `
+        <div class="card">
+          <div class="row">${lightBadge(n.traffic_light, true)}<span class="sub">${esc(n.source_id||"")} · ${esc(shortDate(n.published_at))}</span></div>
+          <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(n.title_original)}</div>
+          <div class="dual-box">
+            ${n.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO FINANCIERO</span>${esc(n.summary_tech)}</div>` : ""}
+            ${gloss.length ? `<div class="row-wrap">${gloss.map((g)=>`<button class="gloss-chip" onclick="STATE.selectedGlossary['${esc(n.id)}']=STATE.selectedGlossary['${esc(n.id)}']==='${esc(g.term)}'?null:'${esc(g.term)}';openAssetModal('${esc(ticker)}');">${esc(g.term)}</button>`).join("")}</div>` : ""}
+            ${selTerm ? `<div class="sub" style="color:var(--cyan);">Glosario · ${esc(selTerm)}: ${esc((gloss.find(x=>x.term===selTerm)||{}).plain||"")}</div>` : ""}
+            ${n.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(n.summary_plain_es)}</div>` : ""}
+          </div>
+          <div class="row" style="margin-top:8px;">
+            ${n.source_url ? `<a class="source-link" style="margin:0;" href="${esc(n.source_url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>` : "<span></span>"}
+            <button class="icon-btn" onclick="openNewsTrace('${esc(n.id)}')">${SVG_INFO}</button>
+          </div>
         </div>
-        <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(n.title_original)}</div>
-        <div class="dual-box">
-          ${n.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(n.summary_tech)}</div>` : ""}
-          ${n.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(n.summary_plain_es)}</div>` : ""}
-        </div>
-        <div class="row" style="margin-top:8px;">
-          ${n.source_url ? `<a class="source-link" style="margin:0;" href="${esc(n.source_url)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : "<span></span>"}
-          <button class="icon-btn" onclick="openNewsTrace('${esc(n.id)}')">i</button>
-        </div>
-      </div>
-    `).join("")}
+      `;
+    }).join("")}
   `);
 }
 
-function openNewsTrace(id) {
-  const n = STATE.news.find((x) => x.id === id);
-  if (!n) return;
-  openTraceModal(n.title_original, n.traffic_light, n.traceability, { bias: n.editorial_bias, sourceUrl: n.source_url });
+function openLookbackModal() {
+  openModal(`
+    <div class="row" style="margin-bottom:12px;"><strong style="font-size:17px;">Ventanas de Historial</strong><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
+    ${LOOKBACK_SPECS.map((sp) => {
+      const cur = STATE.lookback[sp.engine] || sp.rec;
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;"><strong>${sp.label}</strong><span class="badge b-orange">${SVG_STAR} Óptima: ${sp.rec}</span></div>
+          <div class="row" style="gap:6px;">
+            ${sp.choices.map(([k, lbl]) => {
+              const isSel = cur === k, isRec = k === sp.rec;
+              return `<button class="btn ${isSel?"btn-cyan":(isRec?"btn-orange":"btn-ghost")}" style="flex:1;${isRec&&!isSel?"background:rgba(255,159,10,0.18);color:var(--orange);":""}" onclick="STATE.lookback['${sp.engine}']='${k}';localStorage.setItem('pt_lookback_v1',JSON.stringify(STATE.lookback));openLookbackModal();">${isRec?"* ":""}${lbl}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }).join("")}
+    <button class="btn btn-green" style="width:100%;padding:11px;" onclick="STATE.lookback={...LOOKBACK_DEFAULTS};localStorage.setItem('pt_lookback_v1',JSON.stringify(STATE.lookback));closeModal();toast('Ventanas óptimas guardadas');render();">Usar todas las óptimas recomendadas</button>
+  `);
 }
 
-function openPredTrace(id) {
-  const p = STATE.predictions.find((x) => x.id === id);
-  if (!p) return;
-  const tl = (p.confidence_pct || 0) >= 80 ? "green" : ((p.confidence_pct || 0) >= 65 ? "yellow" : "red");
-  openTraceModal(`${p.ticker} · ${engineBadge(p.engine_type)}`, tl, p.traceability, {});
-}
-
+function openNewsTrace(id) { const n = STATE.news.find((x)=>x.id===id); if (n) openTraceModal(n.title_original, n.traffic_light, n.traceability, { bias:n.editorial_bias, sourceUrl:n.source_url }); }
+function openPredTrace(id) { const p = STATE.predictions.find((x)=>x.id===id); if (!p) return; const tl = (p.confidence_pct||0)>=80?"green":((p.confidence_pct||0)>=65?"yellow":"red"); openTraceModal(`${p.ticker} · ${engineBadge(p.engine_type)}`, tl, p.traceability, {}); }
 async function toggleWatch(id) {
-  const p = STATE.predictions.find((x) => x.id === id);
-  if (!p) return;
-  const next = !p.in_watchlist;
-  p.in_watchlist = next;
-  render();
-  try {
-    await sbPatch(`predictions?id=eq.${encodeURIComponent(id)}`, { in_watchlist: next });
-    toast(next ? "Agregada a Seguimiento (espejo)" : "Quitada de Seguimiento");
-  } catch {
-    p.in_watchlist = !next;
-    render();
-    toast("No se pudo guardar en Supabase");
-  }
+  const p = STATE.predictions.find((x)=>x.id===id); if (!p) return;
+  const next = !p.in_watchlist; p.in_watchlist = next; render();
+  try { await sbPatch(`predictions?id=eq.${encodeURIComponent(id)}`, { in_watchlist: next }); toast(next?"Guardada en Seguimiento":"Quitada de Seguimiento"); }
+  catch { p.in_watchlist = !next; render(); toast("Error al sincronizar"); }
 }
-
-function toggleSources(id) {
-  STATE.expandedSources[id] = !STATE.expandedSources[id];
-  render();
-}
-
 function shareWhatsApp(id) {
-  const p = STATE.predictions.find((x) => x.id === id);
-  if (!p) return;
-  const dir = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LATERAL");
-  const txt = `Proyecto Trading | ${p.ticker} (${engineBadge(p.engine_type)}): ${dir} · Confianza ${Number(p.confidence_pct||0).toFixed(1)}% (${p.pattern_reps||0} reps) · Rango $${Number(p.target_low||0).toFixed(2)} - $${Number(p.target_high||0).toFixed(2)}. ${p.summary_plain_es || ""}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+  const p = STATE.predictions.find((x)=>x.id===id); if (!p) return;
+  const dir = p.direction==="up"?"SUBE":(p.direction==="down"?"BAJA":"LATERAL");
+  window.open(`https://wa.me/?text=${encodeURIComponent(`Proyecto Trading | ${p.ticker} (${engineBadge(p.engine_type)}): ${dir} ${Number(p.confidence_pct||0).toFixed(1)}% (${p.pattern_reps||0} reps). ${p.summary_plain_es||""}`)}`, "_blank");
 }
 
 function renderPredCard(p) {
-  const isUp = p.direction === "up", isDown = p.direction === "down";
-  const dirCls = isUp ? "b-green" : (isDown ? "b-red" : "b-yellow");
-  const dirTxt = isUp ? "SUBE" : (isDown ? "BAJA" : "LATERAL");
-  const tr = p.traceability || {};
-  const relNews = Array.isArray(tr.related_news) ? tr.related_news : [];
-  const winComp = Array.isArray(tr.window_comparison) ? tr.window_comparison : [];
-  const expOpen = !!STATE.expandedSources[p.id];
-  const conf = Number(p.confidence_pct || 0);
-  const confCol = conf >= 85 ? "var(--cyan)" : (conf >= 80 ? "var(--green)" : "var(--yellow)");
-  const sim100 = p.simulated_return_pct != null ? (100 * (1 + Number(p.simulated_return_pct) / 100)).toFixed(2) : null;
-
+  const isUp = p.direction==="up", isDown = p.direction==="down";
+  const dirCls = isUp?"b-green":(isDown?"b-red":"b-yellow");
+  const tr = p.traceability || {}, relNews = Array.isArray(tr.related_news)?tr.related_news:[], winComp = Array.isArray(tr.window_comparison)?tr.window_comparison:[];
+  const expOpen = !!STATE.expandedSources[p.id], conf = Number(p.confidence_pct||0);
+  const confCol = conf>=85?"var(--cyan)":(conf>=80?"var(--green)":"var(--yellow)");
   return `
     <div class="card">
       <div class="row">
-        <div class="row-wrap">
-          <span class="ticker">${esc(p.ticker)}</span>
-          <span class="badge b-cyan">${esc(engineBadge(p.engine_type))}</span>
-        </div>
-        <div class="row-wrap">
-          <span class="sub">${p.status === "active" ? "Vence: " + esc(countdown(p.expires_at)) : esc(shortDate(p.expires_at))}</span>
-          <button class="icon-btn" onclick="openPredTrace('${esc(p.id)}')">i</button>
-        </div>
+        <div class="row-wrap"><span class="ticker">${esc(p.ticker)}</span><span class="badge b-cyan">${esc(engineBadge(p.engine_type))}</span></div>
+        <div class="row-wrap"><span class="sub">${p.status==="active"?"Vence: "+esc(countdown(p.expires_at)):esc(shortDate(p.expires_at))}</span><button class="icon-btn" onclick="openPredTrace('${esc(p.id)}')">${SVG_INFO}</button></div>
       </div>
-
       <div class="row" style="margin-top:9px;">
-        <div class="row-wrap">
-          <span class="badge ${dirCls}" style="font-size:12px;padding:4px 9px;">${dirTxt}</span>
-          ${p.target_low != null && p.target_high != null ? `<span class="mono" style="font-size:12px;font-weight:700;">$${Number(p.target_low).toFixed(2)} – $${Number(p.target_high).toFixed(2)}</span>` : ""}
-        </div>
-        <span class="mono" style="font-size:12px;font-weight:800;color:${confCol};">${conf.toFixed(1)}% (${p.pattern_reps || 0} reps)</span>
+        <div class="row-wrap"><span class="badge ${dirCls}" style="font-size:12px;">${isUp?"SUBE":(isDown?"BAJA":"LATERAL")}</span>${p.target_low!=null&&p.target_high!=null?`<span class="mono" style="font-size:12px;font-weight:700;">$${Number(p.target_low).toFixed(2)} – $${Number(p.target_high).toFixed(2)}</span>`:""}</div>
+        <span class="mono" style="font-size:12px;font-weight:800;color:${confCol};">${conf.toFixed(1)}% (${p.pattern_reps||0} reps)</span>
       </div>
-
-      ${tr.lookback_label ? `<div class="sub" style="margin-top:6px;">Ventana: <strong style="color:#fff;">${esc(tr.lookback_label)}</strong>${tr.bars_scanned ? ` · ${tr.bars_scanned} velas` : ""}${tr.lookback_from ? ` (${esc(tr.lookback_from)} → ${esc(tr.lookback_to)})` : ""}</div>` : ""}
-
-      ${winComp.length ? `
-        <div class="win-grid">
-          ${winComp.map((w) => `
-            <div class="win-cell ${w.is_selected ? "sel" : ""}">
-              <div style="font-weight:800;color:var(--cyan);">${esc(w.tier)} (${esc(w.label)})</div>
-              <div class="mono" style="margin-top:2px;">${w.pct != null ? Number(w.pct).toFixed(1) + "%" : "—"} · ${w.reps || 0}r</div>
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
-
+      ${tr.lookback_label?`<div class="sub" style="margin-top:6px;">Ventana: <strong style="color:#fff;">${esc(tr.lookback_label)}</strong>${tr.bars_scanned?` · ${tr.bars_scanned} velas`:""}</div>`:""}
+      ${winComp.length?`<div class="win-grid">${winComp.map((w)=>`<div class="win-cell ${w.is_selected?"sel":""}"><div style="font-weight:800;color:var(--cyan);">${esc(w.tier)} (${esc(w.label)})</div><div class="mono">${w.pct!=null?Number(w.pct).toFixed(1)+"%":"—"} · ${w.reps||0}r</div></div>`).join("")}</div>`:""}
       <div class="dual-box">
-        ${p.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(p.summary_tech)}</div>` : ""}
-        ${p.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(p.summary_plain_es)}</div>` : ""}
+        ${p.summary_tech?`<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(p.summary_tech)}</div>`:""}
+        ${p.summary_plain_es?`<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(p.summary_plain_es)}</div>`:""}
       </div>
-
-      ${(p.scenario_a || p.scenario_b) ? `
-        <div style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.4;">
-          ${p.scenario_a ? `<div><strong style="color:var(--green);">Escenario A:</strong> ${esc(p.scenario_a)}</div>` : ""}
-          ${p.scenario_b ? `<div><strong style="color:var(--red);">Escenario B:</strong> ${esc(p.scenario_b)}</div>` : ""}
-        </div>
-      ` : ""}
-
-      ${sim100 ? `<div class="sub" style="margin-top:6px;">Simulación $100 → <strong style="color:${Number(p.simulated_return_pct)>=0?'var(--green)':'var(--red)'};">$${sim100} (${Number(p.simulated_return_pct).toFixed(2)}%)</strong></div>` : ""}
-
-      ${relNews.length ? `
-        <button class="sources-toggle" onclick="toggleSources('${esc(p.id)}')">
-          <span>📰 Fuentes de respaldo (${relNews.length}) · Resumen y enlaces</span>
-          <span>${expOpen ? "▲" : "▼"}</span>
+      ${relNews.length?`
+        <button class="sources-toggle" onclick="STATE.expandedSources['${esc(p.id)}']=!STATE.expandedSources['${esc(p.id)}'];render();">
+          <span>Fuentes de respaldo (${relNews.length}) · Resumen y enlaces</span><span>${expOpen?"−":"+"}</span>
         </button>
-        ${expOpen ? relNews.map((n) => `
-          <div class="source-item">
-            <div class="row" style="margin-bottom:3px;">
-              <span class="badge b-cyan">${esc(n.source || "Fuente")}</span>
-              <span class="sub">${esc(shortDate(n.published_at))}</span>
-            </div>
-            <div style="font-size:12.5px;font-weight:700;">${esc(n.title)}</div>
-            <div style="font-size:12px;color:rgba(255,255,255,0.84);margin-top:3px;line-height:1.35;">${esc(n.summary)}</div>
-            ${n.url ? `<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : ""}
-          </div>
-        `).join("") : ""}
-      ` : ""}
-
+        ${expOpen?relNews.map((n)=>`<div class="source-item"><div class="row"><span class="badge b-cyan">${esc(n.source||"Fuente")}</span><span class="sub">${esc(shortDate(n.published_at))}</span></div><div style="font-size:12.5px;font-weight:700;margin-top:4px;">${esc(n.title)}</div><div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:3px;">${esc(n.summary)}</div>${n.url?`<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>`:""}</div>`).join(""):""}
+      `:""}
       <div class="row" style="margin-top:10px;">
-        <button class="btn ${p.in_watchlist ? "btn-green" : "btn-ghost"}" onclick="toggleWatch('${esc(p.id)}')">
-          ${p.in_watchlist ? "★ En Seguimiento" : "☆ Seguir"}
-        </button>
+        <button class="btn ${p.in_watchlist?"btn-green":"btn-ghost"}" onclick="toggleWatch('${esc(p.id)}')">${SVG_BOOK} ${p.in_watchlist?"Guardada":"Guardar"}</button>
         <button class="btn btn-cyan" onclick="shareWhatsApp('${esc(p.id)}')">WhatsApp</button>
       </div>
     </div>
@@ -680,76 +531,42 @@ function renderPredCard(p) {
 }
 
 function renderWatchlist() {
-  const activeCats = STATE.categories.length ? STATE.categories : [{ slug: "tecnologia_ia", name: "Tecnología e IA", active: true }];
+  const cats = STATE.categories.length ? STATE.categories : [{ slug:"tecnologia_ia", name:"Tecnología e IA", active:true }];
   const list = STATE.assets.filter((a) => !STATE.cat || a.category_slug === STATE.cat);
+  const syncTxt = STATE.lastSync ? "Sincronizado " + STATE.lastSync.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "Conectando...";
   return `
-    <div class="chips">
-      ${activeCats.map((c) => `
-        <button class="chip ${STATE.cat === c.slug ? "active" : ""}" onclick="STATE.cat='${esc(c.slug)}';render();">
-          ${esc(c.name)}${c.active ? "" : " 🔒"}
-        </button>
-      `).join("")}
-    </div>
-    ${list.length ? list.map((a) => {
-      const chg = Number(a.change_pct_1d || 0);
-      const col = chg >= 0 ? "var(--green)" : "var(--red)";
-      return `
-        <div class="card" style="cursor:pointer;" onclick="openAssetModal('${esc(a.ticker)}')">
-          <div class="row">
-            <div>
-              <div class="row-wrap">
-                <span class="ticker">${esc(a.ticker)}</span>
-                ${lightBadge(a.traffic_light)}
-              </div>
-              <div class="sub" style="margin-top:3px;">${esc(a.name)} · ATR 14d: ${Number(a.atr_pct_14d || 0).toFixed(2)}%</div>
-            </div>
-            <div style="text-align:right;">
-              <div class="mono" style="font-size:17px;font-weight:800;">$${Number(a.last_price || 0).toFixed(2)}</div>
-              <div class="mono" style="font-size:12.5px;font-weight:800;color:${col};">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</div>
-            </div>
-          </div>
+    <div class="sync-bar"><span class="row-wrap"><span class="dot" style="color:var(--green);"></span>${esc(syncTxt)}</span><span>${list.length} activos</span></div>
+    <div class="chips">${cats.map((c)=>`<button class="chip ${STATE.cat===c.slug?"active":""}" onclick="if(${!!c.active}){STATE.cat='${esc(c.slug)}';render();}else{toast('${esc(c.name)}: se activa tras validar Piloto Tech');}">${esc(c.name)}${c.active?"":" "+SVG_LOCK}</button>`).join("")}</div>
+    ${list.map((a)=>{
+      const chg = Number(a.change_pct_1d||0), col = chg>=0?"var(--green)":"var(--red)";
+      return `<div class="card asset-row" onclick="openAssetModal('${esc(a.ticker)}')">
+        <div>
+          <div class="row-wrap"><span class="sub mono" style="color:var(--cyan);font-weight:700;">#${a.rank||0}</span><span class="ticker">${esc(a.ticker)}</span>${lightBadge(a.traffic_light,false)}</div>
+          <div class="sub">${esc(a.name)}</div>
+          <div class="sub mono">ATR 14d: ${Number(a.atr_pct_14d||0).toFixed(2)}% · ${esc(a.local_currency||"USD")}</div>
         </div>
-      `;
-    }).join("") : `<div class="card sub">Categoría bloqueada o sin activos cargados todavía.</div>`}
+        <div style="text-align:right;"><div class="mono" style="font-size:17px;font-weight:800;">$${Number(a.last_price||0).toFixed(2)}</div><div class="mono" style="font-size:12.5px;font-weight:800;color:${col};">${chg>=0?"+":""}${chg.toFixed(2)}%</div></div>
+      </div>`;
+    }).join("")}
   `;
 }
 
 function renderHeatmap() {
-  const tiles = STATE.assets.map((a) => {
-    const chg = Number(a.change_pct_1d || 0);
-    const alpha = Math.min(0.42, Math.max(0.12, Math.abs(chg) / 8));
-    const bg = chg >= 0 ? `rgba(48,209,88,${alpha})` : `rgba(255,69,58,${alpha})`;
-    return `
-      <div class="heat-tile" style="background:${bg};" onclick="STATE.selectedTicker='${esc(a.ticker)}';setTab('search');">
-        <div class="row">
-          <span class="ticker">${esc(a.ticker)}</span>
-          <span class="mono" style="font-size:12px;">$${Number(a.last_price||0).toFixed(2)}</span>
-        </div>
-        <div class="sub" style="color:rgba(255,255,255,0.8);">${esc(a.name)}</div>
-        <div class="mono" style="font-size:18px;font-weight:800;color:${chg>=0?'var(--green)':'var(--red)'};">${chg>=0?'+':''}${chg.toFixed(2)}%</div>
-      </div>
-    `;
+  const nShow = Math.max(2, Math.ceil(STATE.assets.length * STATE.heatSlider));
+  const tiles = STATE.assets.slice(0, nShow).map((a) => {
+    const chg = Number(a.change_pct_1d||0);
+    const alpha = Math.min(0.45, Math.max(0.14, Math.abs(chg)/7));
+    const bg = chg>=0 ? `rgba(33,212,140,${alpha})` : `rgba(245,74,107,${alpha})`;
+    return `<div class="heat-tile" style="background:${bg};" onclick="STATE.selectedTicker='${esc(a.ticker)}';setTab('search');"><div class="row"><span class="ticker">${esc(a.ticker)}</span><span class="mono" style="font-size:12px;">$${Number(a.last_price||0).toFixed(2)}</span></div><div class="sub" style="color:rgba(255,255,255,0.82);">${esc(a.name)}</div><div class="mono" style="font-size:18px;font-weight:800;color:${chg>=0?"var(--green)":"var(--red)"};">${chg>=0?"+":""}${chg.toFixed(2)}%</div></div>`;
   }).join("");
-
-  const reacts = STATE.reactions.map((r) => `
-    <div class="card">
-      <div class="row">
-        <span class="badge b-red">${esc(r.falling_ticker)} ${Number(r.falling_pct||0).toFixed(2)}%</span>
-        <span style="font-weight:800;color:var(--cyan);">⇄</span>
-        <span class="badge b-green">${esc(r.rising_ticker)} +${Number(r.rising_pct||0).toFixed(2)}%</span>
-      </div>
-      ${r.correlation_broken ? `<div class="badge b-orange" style="margin-top:6px;">⚠ Correlación rota</div>` : ""}
-      <div class="dual-box">
-        ${r.explanation_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(r.explanation_tech)}</div>` : ""}
-        ${r.explanation_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(r.explanation_plain_es)}</div>` : ""}
-      </div>
-    </div>
-  `).join("");
-
   return `
+    <div class="card">
+      <div class="chips" style="padding-bottom:4px;">${["5m","15m","1h","4h","1d","1w","1m","1y"].map((tf)=>`<button class="chip ${STATE.heatTf===tf?"active":""}" onclick="STATE.heatTf='${tf}';render();">${tf.toUpperCase()}</button>`).join("")}</div>
+      <div class="slider-wrap"><span class="sub">Profundidad:</span><input type="range" min="0.25" max="1" step="0.05" value="${STATE.heatSlider}" oninput="STATE.heatSlider=parseFloat(this.value);render();"/><span class="mono sub">${Math.round(STATE.heatSlider*100)}%</span></div>
+    </div>
     <div class="heat-grid">${tiles}</div>
-    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:14px 0 8px;">ACCIÓN – REACCIÓN (${STATE.reactions.length})</div>
-    ${reacts || `<div class="card sub">Sin pares de acción-reacción registrados aún.</div>`}
+    <div class="sub" style="font-weight:800;color:var(--cyan);margin:14px 0 8px;">ACCIÓN – REACCIÓN (${STATE.reactions.length})</div>
+    ${STATE.reactions.map((r)=>`<div class="card"><div class="row"><span class="badge b-red">${esc(r.falling_ticker)} ${Number(r.falling_pct||0).toFixed(2)}%</span><span style="font-weight:800;color:var(--cyan);">⇄</span><span class="badge b-green">${esc(r.rising_ticker)} +${Number(r.rising_pct||0).toFixed(2)}%</span></div>${r.correlation_broken?`<div class="badge b-orange" style="margin-top:6px;">Correlación rota</div>`:""}<div class="dual-box">${r.explanation_tech?`<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(r.explanation_tech)}</div>`:""}${r.explanation_plain_es?`<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(r.explanation_plain_es)}</div>`:""}</div></div>`).join("")}
   `;
 }
 
@@ -757,150 +574,103 @@ function renderSearch() {
   const q = STATE.searchQuery.trim().toLowerCase();
   const filtered = STATE.assets.filter((a) => !q || a.ticker.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
   const cur = STATE.assets.find((a) => a.ticker === STATE.selectedTicker) || filtered[0];
-  if (cur && cur.ticker !== STATE.selectedTicker && !q) STATE.selectedTicker = cur.ticker;
+  if (cur && !q) STATE.selectedTicker = cur.ticker;
   const preds = STATE.predictions.filter((p) => p.ticker === STATE.selectedTicker && p.status === "active");
-
   return `
-    <input class="search-input" placeholder="Buscar ticker o empresa (ej. NVDA, AMD...)" value="${esc(STATE.searchQuery)}"
-      oninput="STATE.searchQuery=this.value;render();" />
-    <div class="chips">
-      ${filtered.map((a) => `
-        <button class="chip ${STATE.selectedTicker === a.ticker ? "active" : ""}"
-          onclick="STATE.selectedTicker='${esc(a.ticker)}';render();loadCandles('${esc(a.ticker)}', STATE.chartTf);">
-          ${esc(a.ticker)}
-        </button>
-      `).join("")}
-    </div>
-    ${cur ? `
-      <div class="card">
-        <div class="row" style="margin-bottom:8px;">
-          <div>
-            <div class="ticker">${esc(cur.ticker)} · ${esc(cur.name)}</div>
-            <div class="sub">ATR 14d: ${Number(cur.atr_pct_14d||0).toFixed(2)}%</div>
-          </div>
-          <div class="mono" style="font-size:18px;font-weight:800;">$${Number(cur.last_price||0).toFixed(2)}</div>
-        </div>
-        <div class="chips">
-          ${["5m","1h","1d"].map((tf) => `
-            <button class="chip ${STATE.chartTf === tf ? "active" : ""}"
-              onclick="STATE.chartTf='${tf}';render();loadCandles('${esc(cur.ticker)}','${tf}');">${tf.toUpperCase()}</button>
-          `).join("")}
-        </div>
-        <canvas id="priceChart" class="chart"></canvas>
-      </div>
-    ` : ""}
-    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:10px 0 8px;">PREDICCIONES ACTIVAS DE ${esc(STATE.selectedTicker)} (${preds.length})</div>
-    ${preds.length ? preds.map(renderPredCard).join("") : `<div class="card sub">Sin predicciones activas para ${esc(STATE.selectedTicker)} en este momento.</div>`}
+    <input class="search-input" placeholder="Buscar ticker o empresa (NVDA, AMD, TSLA...)" value="${esc(STATE.searchQuery)}" oninput="STATE.searchQuery=this.value;render();" />
+    <div class="chips">${filtered.map((a)=>`<button class="chip ${STATE.selectedTicker===a.ticker?"active":""}" onclick="STATE.selectedTicker='${esc(a.ticker)}';render();loadCandles('${esc(a.ticker)}',STATE.chartTf);">${esc(a.ticker)}</button>`).join("")}</div>
+    ${cur?`<div class="card"><div class="row" style="margin-bottom:8px;"><div><div class="ticker">${esc(cur.ticker)} · ${esc(cur.name)}</div><div class="sub">ATR 14d: ${Number(cur.atr_pct_14d||0).toFixed(2)}%</div></div><div class="mono" style="font-size:18px;font-weight:800;">$${Number(cur.last_price||0).toFixed(2)}</div></div><div class="chips">${["5m","1h","1d"].map((tf)=>`<button class="chip ${STATE.chartTf===tf?"active":""}" onclick="STATE.chartTf='${tf}';render();loadCandles('${esc(cur.ticker)}','${tf}');">${tf.toUpperCase()}</button>`).join("")}</div><canvas id="priceChart" class="chart"></canvas></div>`:""}
+    <div class="sub" style="font-weight:800;color:var(--cyan);margin:10px 0 8px;">PREDICCIONES ACTIVAS · ${esc(STATE.selectedTicker)} (${preds.length})</div>
+    ${preds.length ? preds.map(renderPredCard).join("") : `<div class="card sub">Sin predicciones activas para ${esc(STATE.selectedTicker)}.</div>`}
   `;
 }
 
 function drawChart() {
-  const cv = document.getElementById("priceChart");
-  if (!cv) return;
-  const dpr = window.devicePixelRatio || 1;
-  const w = cv.clientWidth || 340, h = cv.clientHeight || 210;
+  const cv = document.getElementById("priceChart"); if (!cv) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 340, h = cv.clientHeight || 220;
   cv.width = w * dpr; cv.height = h * dpr;
-  const ctx = cv.getContext("2d");
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  const key = `${STATE.selectedTicker}_${STATE.chartTf}`;
-  const candles = STATE.candlesByTicker[key] || [];
-  if (candles.length < 2) {
-    ctx.fillStyle = "#8e96a4";
-    ctx.font = "12px -apple-system, sans-serif";
-    ctx.fillText("Cargando velas desde Supabase...", 14, h / 2);
-    return;
-  }
-
-  const closes = candles.map((c) => Number(c.close || 0));
-  const minP = Math.min(...closes), maxP = Math.max(...closes);
-  const span = Math.max(0.0001, maxP - minP);
-  const padL = 10, padR = 52, padT = 16, padB = 22;
-  const pw = w - padL - padR, ph = h - padT - padB;
-
+  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+  const candles = STATE.candlesByTicker[`${STATE.selectedTicker}_${STATE.chartTf}`] || [];
+  if (candles.length < 2) { ctx.fillStyle = "#8f98a8"; ctx.font = "12px -apple-system,sans-serif"; ctx.fillText("Cargando velas desde Supabase...", 14, h/2); return; }
+  const closes = candles.map((c) => Number(c.close||0));
+  const minP = Math.min(...closes), maxP = Math.max(...closes), span = Math.max(0.0001, maxP - minP);
+  const padL = 8, padR = 54, padT = 14, padB = 20, pw = w - padL - padR, ph = h - padT - padB;
   ctx.strokeStyle = "rgba(255,255,255,0.06)";
-  ctx.lineWidth = 1;
   for (let i = 0; i <= 3; i++) {
-    const y = padT + (ph * i) / 3;
-    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-    const val = maxP - (span * i) / 3;
-    ctx.fillStyle = "#8e96a4"; ctx.font = "10px ui-monospace, monospace";
-    ctx.fillText("$" + val.toFixed(2), w - padR + 5, y + 3);
+    const y = padT + (ph*i)/3; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w-padR, y); ctx.stroke();
+    ctx.fillStyle = "#8f98a8"; ctx.font = "10px ui-monospace,monospace"; ctx.fillText("$" + (maxP - (span*i)/3).toFixed(2), w-padR+5, y+3);
   }
-
-  ctx.strokeStyle = "#3dbdf9";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  candles.forEach((c, idx) => {
-    const x = padL + (pw * idx) / (candles.length - 1);
-    const y = padT + ph - ((Number(c.close || 0) - minP) / span) * ph;
-    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
+  ctx.strokeStyle = "#3dbdf9"; ctx.lineWidth = 2; ctx.beginPath();
+  candles.forEach((c, i) => { const x = padL + (pw*i)/(candles.length-1); const y = padT + ph - ((Number(c.close||0)-minP)/span)*ph; if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
   ctx.stroke();
-
-  // Banderas de noticias dentro del rango de fechas
-  const t0 = new Date(candles[0].ts_utc).getTime();
-  const t1 = new Date(candles[candles.length - 1].ts_utc).getTime();
-  const aNews = STATE.news.filter((n) => n.ticker === STATE.selectedTicker);
-  aNews.slice(0, 12).forEach((n) => {
-    const nt = new Date(n.published_at).getTime();
-    if (isNaN(nt) || nt < t0 || nt > t1) return;
-    let bestIdx = 0, bestDiff = Infinity;
-    candles.forEach((c, i) => {
-      const df = Math.abs(new Date(c.ts_utc).getTime() - nt);
-      if (df < bestDiff) { bestDiff = df; bestIdx = i; }
-    });
-    const x = padL + (pw * bestIdx) / (candles.length - 1);
-    const y = padT + ph - ((Number(candles[bestIdx].close || 0) - minP) / span) * ph;
-    ctx.fillStyle = n.traffic_light === "green" ? "#30d158" : (n.traffic_light === "red" ? "#ff453a" : "#ffd60a");
-    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+  const t0 = new Date(candles[0].ts_utc).getTime(), t1 = new Date(candles[candles.length-1].ts_utc).getTime();
+  STATE.news.filter((n)=>n.ticker===STATE.selectedTicker).slice(0,12).forEach((n)=>{
+    const nt = new Date(n.published_at).getTime(); if (isNaN(nt)||nt<t0||nt>t1) return;
+    let bi = 0, bd = Infinity; candles.forEach((c,i)=>{ const df=Math.abs(new Date(c.ts_utc).getTime()-nt); if(df<bd){bd=df;bi=i;} });
+    const x = padL + (pw*bi)/(candles.length-1), y = padT + ph - ((Number(candles[bi].close||0)-minP)/span)*ph;
+    ctx.fillStyle = n.traffic_light==="green"?"#21d48c":(n.traffic_light==="red"?"#f54a6b":"#fabf2e");
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill();
   });
+}
+
+function renderMatrix() {
+  const reps = [40, 20, 10, 5], accs = [60, 70, 80, 85, 90, 95];
+  const sample = STATE.predictions.find((p) => Array.isArray(p.calibration_matrix) && p.calibration_matrix.length);
+  const cells = sample ? sample.calibration_matrix : [];
+  const hitSet = new Set(cells.filter((c) => c.matched).map((c) => `${c.min_reps}_${c.min_accuracy}`));
+  return `
+    <div class="card">
+      <div class="row"><strong>Matriz de Calibración</strong><span class="sub">Base 80% · Escala 60%–95%</span></div>
+      <div class="matrix-grid">
+        <div class="sub" style="font-size:9px;">Reps</div>
+        ${accs.map((a)=>`<div class="sub" style="text-align:center;font-size:9px;color:${a===80?"var(--green)":(a>80?"var(--cyan)":"var(--muted)")};">${a}%</div>`).join("")}
+        ${reps.map((r)=>`<div class="sub" style="font-size:10px;font-weight:700;color:${r===20?"var(--green)":"var(--muted)"};">${r}</div>`+accs.map((a)=>`<div class="m-cell ${hitSet.has(`${r}_${a}`)?(a>=85?"b-cyan":"m-hit"):"m-miss"}">${hitSet.has(`${r}_${a}`)?"OK":"·"}</div>`).join("")).join("")}
+      </div>
+    </div>
+  `;
 }
 
 function renderTracking() {
   const active = STATE.predictions.filter((p) => p.status === "active");
   const closed = STATE.predictions.filter((p) => p.status === "hit" || p.status === "miss");
   const hits = closed.filter((p) => p.status === "hit").length;
-  const acc = closed.length ? ((hits / closed.length) * 100).toFixed(0) + "%" : "—";
-
+  const acc = closed.length ? ((hits/closed.length)*100).toFixed(0)+"%" : "—";
   let list = active;
-  if (STATE.trackFilter === "watch") list = active.filter((p) => p.in_watchlist);
-  else if (STATE.trackFilter === "candles") list = active.filter((p) => String(p.engine_type).startsWith("candle_"));
-  else if (STATE.trackFilter === "macro") list = active.filter((p) => String(p.engine_type).startsWith("macro_"));
-
+  if (STATE.trackFilter==="watch") list = active.filter((p)=>p.in_watchlist);
+  else if (STATE.trackFilter==="candles") list = active.filter((p)=>String(p.engine_type).startsWith("candle_"));
+  else if (STATE.trackFilter==="macro") list = active.filter((p)=>String(p.engine_type).startsWith("macro_"));
   return `
+    <div class="row" style="margin-bottom:8px;gap:8px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="openLookbackModal()">${SVG_SLID} Ventanas</button>
+      <button class="btn ${STATE.showMatrix?"btn-cyan":"btn-ghost"}" style="flex:1;" onclick="STATE.showMatrix=!STATE.showMatrix;render();">Matriz</button>
+    </div>
+    ${STATE.showMatrix ? renderMatrix() : ""}
     <div class="stat-grid">
       <div class="stat-box"><div class="stat-val" style="color:var(--cyan);">${active.length}</div><div class="sub">Activas</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:var(--green);">${active.filter((p)=>p.in_watchlist).length}</div><div class="sub">En Seguimiento</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green);">${active.filter((p)=>p.in_watchlist).length}</div><div class="sub">Guardadas</div></div>
       <div class="stat-box"><div class="stat-val" style="color:var(--yellow);">${acc}</div><div class="sub">Precisión (${closed.length})</div></div>
     </div>
     <div class="chips">
       <button class="chip ${STATE.trackFilter==="all"?"active":""}" onclick="STATE.trackFilter='all';render();">Todas (${active.length})</button>
-      <button class="chip ${STATE.trackFilter==="watch"?"active":""}" onclick="STATE.trackFilter='watch';render();">★ Seguimiento</button>
+      <button class="chip ${STATE.trackFilter==="watch"?"active":""}" onclick="STATE.trackFilter='watch';render();">Guardadas</button>
       <button class="chip ${STATE.trackFilter==="candles"?"active":""}" onclick="STATE.trackFilter='candles';render();">Velas</button>
       <button class="chip ${STATE.trackFilter==="macro"?"active":""}" onclick="STATE.trackFilter='macro';render();">Macro</button>
     </div>
-    ${list.length ? list.map(renderPredCard).join("") : `<div class="card sub">No hay tarjetas en este filtro ahorita.</div>`}
+    ${list.length ? list.map(renderPredCard).join("") : `<div class="card sub">Sin tarjetas en este filtro.</div>`}
   `;
 }
 
 function render() {
   const app = document.getElementById("app");
-  if (STATE.tab === "watchlist") app.innerHTML = renderWatchlist();
-  else if (STATE.tab === "heatmap") app.innerHTML = renderHeatmap();
-  else if (STATE.tab === "search") { app.innerHTML = renderSearch(); drawChart(); }
+  if (STATE.tab==="watchlist") app.innerHTML = renderWatchlist();
+  else if (STATE.tab==="heatmap") app.innerHTML = renderHeatmap();
+  else if (STATE.tab==="search") { app.innerHTML = renderSearch(); drawChart(); }
   else app.innerHTML = renderTracking();
 }
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
-}
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) { loadAll(false); checkRemoteVersion(false); }
-});
-loadAll(false);
-checkRemoteVersion(false);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadAll(false); checkRemoteVersion(false); } });
+loadAll(false); checkRemoteVersion(false);
 setInterval(() => loadAll(false), 20000);
 setInterval(() => checkRemoteVersion(false), 60000);
 </script>
