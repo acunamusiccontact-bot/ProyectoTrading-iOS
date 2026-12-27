@@ -1,5 +1,5 @@
 {
-  "version": "0.2.2",
-  "notes": "v0.2.2: Réplica visual 1:1 de la interfaz Swift (SVG SF Symbols, cero emojis, mismo Theme, slider de Mapa de Calor, glosario picable, Matriz de Calibración y Ventanas).",
-  "updated_at": "2026-12-27T07:30:43Z"
+  "version": "0.2.3",
+  "notes": "v0.2.3: Clon visual 1:1 de SwiftUI (mismo logo real de Swift, NavigationStack, TabBar iOS, tarjetas, gráficas, sheets y componentes exactos).",
+  "updated_at": "2026-12-27T22:07:28Z"
 }

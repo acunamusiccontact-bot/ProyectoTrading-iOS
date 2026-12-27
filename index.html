@@ -1,678 +1,2864 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Trading Web" />
-  <meta name="theme-color" content="#0a0d14" />
+  <meta name="apple-mobile-web-app-title" content="Trading" />
+  <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json?v=0.2.3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.3" />
   <style>
     :root {
-      --bg: #0a0d14;
-      --card: #171c29;
-      --card2: #212938;
-      --border: rgba(255,255,255,0.08);
-      --text: #f5f7fb;
-      --muted: #8f98a8;
-      --cyan: #3dbdf9;
-      --green: #21d48c;
-      --red: #f54a6b;
-      --yellow: #fabf2e;
-      --orange: #ff9f0a;
+      /* Theme exacto de Components.swift */
+      --bg: rgb(10, 13, 20);
+      --card: rgb(23, 28, 41);
+      --card-elev: rgb(33, 41, 56);
+      --border: rgba(255, 255, 255, 0.08);
+      --green: rgb(33, 212, 140);
+      --red: rgb(245, 74, 107);
+      --yellow: rgb(250, 191, 46);
+      --cyan: rgb(61, 189, 249);
+      --orange: #FF9F0A;
+      --text: #FFFFFF;
+      --secondary: rgba(235, 235, 245, 0.60);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --tabbar-h: 50px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+      --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+
     html, body {
-      margin: 0; padding: 0; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.32;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:active {
+      opacity: 0.72;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .num { font-variant-numeric: tabular-nums; }
+    .rounded { font-family: var(--font-rounded); }
+    .sec { color: var(--secondary); }
+    .c-cyan { color: var(--cyan); }
+    .c-green { color: var(--green); }
+    .c-red { color: var(--red); }
+    .c-yellow { color: var(--yellow); }
+    .c-orange { color: var(--orange); }
+
+    /* App shell */
+    #app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Navigation bar (top safe area + inline/large title feel) */
+    .nav-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-top: var(--safe-top);
+      background: rgba(10, 13, 20, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid transparent;
+      transition: border-color 0.18s ease;
+    }
+
+    .nav-top.scrolled {
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+    }
+
+    .nav-bar-row {
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .nav-inline-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .nav-top.scrolled .nav-inline-title,
+    .nav-top.inline-only .nav-inline-title {
+      opacity: 1;
+    }
+
+    .nav-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--cyan);
+      font-size: 17px;
+      font-weight: 400;
+      margin-left: -6px;
+      padding: 6px 4px;
+    }
+
+    .nav-toolbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 2px;
+    }
+
+    /* Main scroll area */
+    #scroll-root {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
+      padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 18px);
     }
-    body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
-      min-height: 100vh;
+
+    .large-title-wrap {
+      padding: 2px 16px 8px 16px;
     }
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 12px 16px 10px;
-      background: rgba(10,13,20,0.9); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+
+    .large-title {
+      margin: 0;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.45px;
+      line-height: 1.15;
+      color: #fff;
     }
-    .topbar h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .ver-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
-      border: 1px solid rgba(33,212,140,0.45); color: var(--green); background: rgba(33,212,140,0.14);
-      cursor: pointer;
+
+    .page-pad {
+      padding: 8px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .ver-pill.outdated { border-color: rgba(255,159,10,0.7); color: var(--orange); background: rgba(255,159,10,0.2); }
-    .ver-pill.neutral { border-color: var(--border); color: var(--muted); background: var(--card); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
-    .svg-ico { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; fill: currentColor; }
-    .svg-ico-sm { width: 13px; height: 13px; display: inline-block; flex-shrink: 0; fill: currentColor; }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--cyan);
-      border-radius: 999px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer;
+
+    .page-pad.tight {
+      gap: 12px;
     }
-    .main { padding: 12px 14px 20px; max-width: 740px; margin: 0 auto; }
-    .sync-bar { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: var(--card); color: var(--muted); border: 1px solid var(--border);
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+
+    /* Pull to refresh indicator */
+    .ptr-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 0;
+      overflow: hidden;
+      font-size: 12px;
+      color: var(--secondary);
+      transition: height 0.18s ease;
     }
-    .chip.active { background: rgba(61,189,249,0.22); color: #fff; border-color: var(--cyan); }
+
+    .ptr-banner.show {
+      height: 36px;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Horizontal scroll strips */
+    .hscroll {
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .hscroll::-webkit-scrollbar { display: none; }
+    .hscroll.gap6 { gap: 6px; }
+
+    /* Version Badge exacto de Components.swift */
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3.5px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.1;
+      border: 0.8px solid transparent;
+    }
+    .ver-badge.ok {
+      color: var(--green);
+      background: rgba(33, 212, 140, 0.14);
+      border-color: rgba(33, 212, 140, 0.45);
+    }
+    .ver-badge.upd {
+      color: var(--orange);
+      background: rgba(255, 159, 10, 0.18);
+      border-color: rgba(255, 159, 10, 0.45);
+    }
+    .ver-badge.idle {
+      color: var(--secondary);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    .ver-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* TrafficLightBadge exacto */
+    .tl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 5px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .tl-badge.labeled {
+      padding: 4px 8px;
+    }
+    .tl-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .tl-txt {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+    .tl-green { background: rgba(33, 212, 140, 0.14); color: var(--green); }
+    .tl-green .tl-dot { background: var(--green); box-shadow: 0 0 6px rgba(33, 212, 140, 0.7); }
+    .tl-red { background: rgba(245, 74, 107, 0.14); color: var(--red); }
+    .tl-red .tl-dot { background: var(--red); box-shadow: 0 0 6px rgba(245, 74, 107, 0.7); }
+    .tl-yellow { background: rgba(250, 191, 46, 0.14); color: var(--yellow); }
+    .tl-yellow .tl-dot { background: var(--yellow); box-shadow: 0 0 6px rgba(250, 191, 46, 0.7); }
+
+    /* InfoTraceButton */
+    .info-btn {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* Status row */
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--secondary);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+    .downed-pill {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 74, 107, 0.15);
+    }
+
+    /* Category chips */
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-chip.active {
+      background: rgba(61, 189, 249, 0.25);
+      border-color: var(--cyan);
+    }
+    .cat-chip.locked {
+      color: var(--secondary);
+    }
+
+    /* Asset row card */
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .asset-card {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .asset-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .asset-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .asset-rank {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .asset-ticker {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .asset-name {
+      font-size: 12px;
+      color: var(--secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .asset-atr {
+      font-size: 11px;
+      color: var(--secondary);
+    }
+    .asset-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .asset-price {
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .chg-pill {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .chg-pill.pos { color: var(--green); background: rgba(33, 212, 140, 0.15); }
+    .chg-pill.neg { color: var(--red); background: rgba(245, 74, 107, 0.15); }
+
+    /* Cards & Containers */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px; margin-bottom: 10px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
     }
-    .asset-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .ticker { font-size: 16px; font-weight: 800; }
-    .sub { font-size: 12px; color: var(--muted); }
-    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 800;
+    .card-16 {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
     }
-    .b-green { background: rgba(33,212,140,0.16); color: var(--green); }
-    .b-red { background: rgba(245,74,107,0.16); color: var(--red); }
-    .b-yellow { background: rgba(250,191,46,0.16); color: var(--yellow); }
-    .b-cyan { background: rgba(61,189,249,0.16); color: var(--cyan); }
-    .b-orange { background: rgba(255,159,10,0.18); color: var(--orange); }
-    .dual-box { margin-top: 9px; display: grid; gap: 7px; }
-    .dual-tech, .dual-plain { padding: 9px 10px; border-radius: 10px; font-size: 13px; line-height: 1.38; background: rgba(255,255,255,0.035); }
-    .lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 3px; display: block; }
-    .lbl-cyan { color: var(--cyan); }
-    .lbl-green { color: var(--green); }
-    .lbl-yellow { color: var(--yellow); }
-    .lbl-orange { color: var(--orange); }
+    .card-12 {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .card-elev {
+      background: rgba(33, 41, 56, 0.58);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    /* DisclosureGroup exacto de SwiftUI */
+    .disc-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .disc-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .disc-head.small {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--secondary);
+    }
+    .disc-chev {
+      color: var(--cyan);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .disc-box.open .disc-chev {
+      transform: rotate(90deg);
+    }
+    .disc-body {
+      display: none;
+      margin-top: 8px;
+    }
+    .disc-box.open .disc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* DualLanguageBlock exacto */
+    .dual-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dual-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .dual-text {
+      font-size: 14px;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.92);
+      white-space: pre-wrap;
+    }
+    .plain-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(33, 212, 140, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .plain-box .dual-text {
+      color: rgba(255, 255, 255, 0.85);
+    }
     .gloss-chip {
-      font-size: 10.5px; font-weight: 700; color: var(--cyan); background: rgba(61,189,249,0.14);
-      border: 0; border-radius: 999px; padding: 3px 8px; cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(61, 189, 249, 0.14);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .btn {
-      border: 0; border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    .gloss-chip.active {
+      background: rgba(61, 189, 249, 0.30);
     }
-    .btn-cyan { background: rgba(61,189,249,0.18); color: var(--cyan); }
-    .btn-green { background: var(--green); color: #05110b; }
-    .btn-orange { background: var(--orange); color: #000; }
-    .btn-ghost { background: var(--card2); color: var(--text); }
-    .heat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    .heat-tile {
-      border-radius: 13px; padding: 13px; border: 1px solid var(--border); cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 92px;
+    .gloss-def {
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(61, 189, 249, 0.18);
+      font-size: 12px;
+      color: #fff;
+      line-height: 1.35;
     }
-    .slider-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-    .slider-wrap input[type=range] { flex: 1; accent-color: var(--cyan); }
-    .search-input {
-      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 14px; outline: none; margin-bottom: 10px;
+
+    /* NewsCardView */
+    .news-card {
+      background: rgba(33, 41, 56, 0.60);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    canvas.chart {
-      width: 100%; height: 220px; display: block; border-radius: 12px;
-      background: #0d111a; border: 1px solid var(--border);
+    .news-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .sources-toggle {
-      width: 100%; margin-top: 9px; padding: 8px 10px; border-radius: 9px;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text);
-      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    .impact-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--secondary);
     }
-    .source-item { margin-top: 7px; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.035); border: 1px solid var(--border); }
-    .source-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--cyan); font-size: 11.5px; font-weight: 700; text-decoration: none; }
-    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-    .stat-val { font-size: 17px; font-weight: 800; }
-    .matrix-grid { display: grid; grid-template-columns: 44px repeat(6, 1fr); gap: 3px; margin-top: 8px; }
-    .m-cell { border-radius: 5px; padding: 5px 2px; text-align: center; font-size: 10px; font-weight: 700; }
-    .m-hit { background: var(--green); color: #04120a; }
-    .m-miss { background: var(--card2); color: var(--muted); }
-    .win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .win-cell { background: rgba(255,255,255,0.035); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11px; }
-    .win-cell.sel { border-color: var(--cyan); background: rgba(61,189,249,0.14); }
+    .impact-pill.high { color: var(--red); }
+    .news-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    /* Heatmap */
+    .hm-win-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hm-win-btn.active {
+      background: var(--cyan);
+      color: #000;
+    }
+
+    /* iOS Slider exacto */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      background: transparent;
+      margin: 2px 0 0 0;
+    }
+    input[type="range"].ios-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--cyan) var(--val, 100%), rgba(255,255,255,0.18) var(--val, 100%));
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      margin-top: -10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    .hm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .hm-tile {
+      height: 82px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 2px solid transparent;
+      color: #fff;
+    }
+    .hm-tile.selected {
+      border-color: #fff;
+    }
+    .hm-t-tk { font-size: 17px; font-weight: 700; line-height: 1.1; }
+    .hm-t-chg { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hm-t-px { font-size: 11px; color: rgba(255,255,255,0.85); }
+
+    /* Action-Reaction */
+    .ar-pair {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ar-box {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ar-box.down { background: rgba(245, 74, 107, 0.14); }
+    .ar-box.up { background: rgba(33, 212, 140, 0.14); }
+
+    /* Search */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--card);
+    }
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #fff;
+    }
+    .search-bar input::placeholder {
+      color: var(--secondary);
+    }
+    .tk-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tk-chip.active {
+      background: var(--cyan);
+      color: #000;
+    }
+    .flag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--card-elev);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .flag-chip.active {
+      background: rgba(61, 189, 249, 0.28);
+    }
+
+    /* PredictionSummaryCard */
+    .pred-outer {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pred-inner {
+      background: rgba(33, 41, 56, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(61, 189, 249, 0.14);
+    }
+    .dir-pill {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      line-height: 1.15;
+    }
+    .dir-up { color: var(--green); background: rgba(33, 212, 140, 0.16); }
+    .dir-down { color: var(--red); background: rgba(245, 74, 107, 0.16); }
+    .dir-flat { color: var(--yellow); background: rgba(250, 191, 46, 0.16); }
+
+    .lb-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(10, 13, 20, 0.55);
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.88);
+    }
+
+    .win-comp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .win-comp-cell {
+      padding: 6px 4px;
+      border-radius: 8px;
+      background: rgba(10, 13, 20, 0.55);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+    }
+    .win-comp-cell.sel {
+      background: rgba(61, 189, 249, 0.14);
+      border-color: rgba(61, 189, 249, 0.85);
+    }
+
+    /* CalibrationMatrixView exacto */
+    .cal-box {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(10, 13, 20, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .cal-row {
+      display: grid;
+      grid-template-columns: 42px repeat(6, 1fr);
+      gap: 4px;
+      align-items: center;
+    }
+    .cal-cell {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 0;
+      border-radius: 5px;
+      background: var(--card-elev);
+      color: var(--secondary);
+    }
+    .cal-cell.hit-y { background: var(--yellow); color: #000; }
+    .cal-cell.hit-g { background: var(--green); color: #000; }
+    .cal-cell.hit-c { background: var(--cyan); color: #000; }
+    .cal-help {
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(23, 28, 41, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--secondary);
+      line-height: 1.32;
+    }
+
+    /* Action buttons in PredictionSummaryCard */
+    .pred-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-watch {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card-elev);
+      color: #fff;
+    }
+    .btn-watch.saved {
+      background: rgba(33, 212, 140, 0.22);
+      color: var(--green);
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(33, 212, 140, 0.22);
+      color: var(--green);
+    }
+
+    /* RelatedNewsInlineBlock */
+    .rel-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.92);
+    }
+    .rel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .rel-item {
+      padding: 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .rel-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    /* Seguimiento stats + Segmented Picker exacto iOS */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-t { font-size: 10px; font-weight: 700; color: var(--secondary); }
+    .stat-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .ios-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 2px;
+      border-radius: 9px;
+      background: rgba(118, 118, 128, 0.24);
+      gap: 2px;
+    }
+    .ios-seg-btn {
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ios-seg-btn.active {
+      background: rgba(99, 99, 102, 0.62);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    .spd-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--card);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .spd-chip.muted { color: var(--secondary); }
+    .spd-chip.active { background: var(--cyan); color: #000; }
+    .spd-cnt {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.10);
+    }
+    .spd-chip.active .spd-cnt {
+      background: rgba(0,0,0,0.20);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .status-badge.hit { color: var(--green); background: rgba(33, 212, 140, 0.16); }
+    .status-badge.miss { color: var(--red); background: rgba(245, 74, 107, 0.16); }
+
+    /* iOS TabBar exacto */
     .tabbar {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      background: rgba(14,18,27,0.95); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: calc(var(--tabbar-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(14, 17, 25, 0.88);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
     }
-    .tab {
-      background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
-      align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: rgba(235, 235, 245, 0.52);
+      padding-top: 4px;
     }
-    .tab.active { color: var(--cyan); }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72);
-      display: none; align-items: flex-end; justify-content: center;
+    .tab-btn.active {
+      color: var(--cyan);
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 740px; max-height: 86vh; overflow-y: auto;
-      background: var(--bg); border-top-left-radius: 20px; border-top-right-radius: 20px;
-      border-top: 1px solid var(--border); padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+    .tab-lbl {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.05px;
     }
-    .step-row { display: flex; gap: 9px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+
+    /* ToastOverlay exacto de Components.swift */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 90;
+      background: var(--card-elev);
+      border: 1px solid rgba(61, 189, 249, 0.6);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* iOS Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open {
+      display: flex;
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 600px;
+      height: 91vh;
+      max-height: calc(100vh - var(--safe-top) - 10px);
+      background: var(--bg);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 0.5px solid rgba(255,255,255,0.14);
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-panel.medium {
+      height: 76vh;
+      background: #000;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(40px); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+      margin: 8px auto 2px auto;
+      flex-shrink: 0;
+    }
+    .sheet-nav {
+      height: 44px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid rgba(255,255,255,0.10);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .sheet-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 17px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .sheet-btn {
+      font-size: 16px;
+      color: var(--cyan);
+      font-weight: 400;
+      z-index: 2;
+    }
+    .sheet-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      padding-bottom: calc(24px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Lookback choice buttons */
+    .lb-grid {
+      display: flex;
+      gap: 6px;
+    }
+    .lb-choice {
+      flex: 1;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--card-elev);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+    .lb-choice.rec {
+      background: rgba(255, 159, 10, 0.18);
+      color: var(--orange);
+      border-color: rgba(255, 159, 10, 0.85);
+    }
+    .lb-choice.sel {
+      background: var(--cyan);
+      color: #000;
+    }
+    .lb-choice.sel.rec {
+      border-color: rgba(255, 159, 10, 0.9);
+    }
+    .lb-opt-sub {
+      font-size: 8px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
     .step-num {
-      flex: 0 0 21px; height: 21px; border-radius: 50%; background: rgba(61,189,249,0.2);
-      color: var(--cyan); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(61, 189, 249, 0.20);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
     }
-    .toast {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom));
-      z-index: 60; background: var(--card2); color: #fff; border: 1px solid rgba(61,189,249,0.5);
-      padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    .cause-box {
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
     }
-    .toast.show { opacity: 1; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .row-gap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .col-gap4 { display: flex; flex-direction: column; gap: 4px; }
+    .col-gap6 { display: flex; flex-direction: column; gap: 6px; }
+    .col-gap8 { display: flex; flex-direction: column; gap: 8px; }
+    .col-gap10 { display: flex; flex-direction: column; gap: 10px; }
+
+    .empty-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      color: var(--secondary);
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <h1 id="pageTitle">Watchlist</h1>
-    <div class="top-actions">
-      <button id="verBadge" class="ver-pill neutral" onclick="openVersionModal()">v.0.2.2</button>
-      <button class="icon-btn" title="Refrescar" onclick="loadAll(true)">
-        <svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 6h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+  <div id="app">
+    <header id="nav-top" class="nav-top">
+      <div class="nav-bar-row">
+        <div id="nav-left" class="nav-left"></div>
+        <div id="nav-inline-title" class="nav-inline-title">Watchlist</div>
+        <div id="nav-right" class="nav-right"></div>
+      </div>
+    </header>
+
+    <main id="scroll-root">
+      <div id="ptr-banner" class="ptr-banner">
+        <div class="spinner"></div>
+        <span>Actualizando desde Supabase...</span>
+      </div>
+      <div id="page-root"></div>
+    </main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="watchlist">
+        <span class="tab-ico" id="ico-tab-watchlist"></span>
+        <span class="tab-lbl">Watchlist</span>
       </button>
+      <button class="tab-btn" data-tab="heatmap">
+        <span class="tab-ico" id="ico-tab-heatmap"></span>
+        <span class="tab-lbl">Mapa Calor</span>
+      </button>
+      <button class="tab-btn" data-tab="search">
+        <span class="tab-ico" id="ico-tab-search"></span>
+        <span class="tab-lbl">Buscar</span>
+      </button>
+      <button class="tab-btn" data-tab="seguimiento">
+        <span class="tab-ico" id="ico-tab-seguimiento"></span>
+        <span class="tab-lbl">Seguimiento</span>
+      </button>
+    </nav>
+
+    <div id="toast"></div>
+
+    <div id="sheet-backdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+      <div id="sheet-panel" class="sheet-panel">
+        <div class="sheet-grabber"></div>
+        <div class="sheet-nav">
+          <div id="sheet-left"></div>
+          <div id="sheet-title" class="sheet-title"></div>
+          <div id="sheet-right"></div>
+        </div>
+        <div id="sheet-scroll" class="sheet-scroll"></div>
+      </div>
     </div>
-  </header>
-
-  <main id="app" class="main"></main>
-
-  <nav class="tabbar">
-    <button class="tab active" data-tab="watchlist" onclick="setTab('watchlist')">
-      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 17h18v2H3v-2zm0-4 5.5-5.5 4 4L21 3l1.4 1.4-9.9 9.9-4-4L4.4 14.4 3 13z"/></svg>
-      <span>Watchlist</span>
-    </button>
-    <button class="tab" data-tab="heatmap" onclick="setTab('heatmap')">
-      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 3h5v5H3V3zm6.5 0h5v5h-5V3zM16 3h5v5h-5V3zM3 9.5h5v5H3v-5zm6.5 0h5v5h-5v-5zM16 9.5h5v5h-5v-5zM3 16h5v5H3v-5zm6.5 0h5v5h-5v-5zM16 16h5v5h-5v-5z"/></svg>
-      <span>Mapa Calor</span>
-    </button>
-    <button class="tab" data-tab="search" onclick="setTab('search')">
-      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      <span>Buscar</span>
-    </button>
-    <button class="tab" data-tab="tracking" onclick="setTab('tracking')">
-      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-3.6L4 21V5a2 2 0 0 1 2-2z"/></svg>
-      <span>Seguimiento</span>
-    </button>
-  </nav>
-
-  <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
-    <div id="modalBody" class="modal"></div>
   </div>
-  <div id="toast" class="toast"></div>
 
 <script>
+const APP_VERSION = "0.2.3";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
-const LOCAL_VERSION = "0.2.2";
 
-const SVG_LOCK = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2z"/></svg>`;
-const SVG_INFO = `<svg class="svg-ico" style="width:17px;height:17px;" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`;
-const SVG_EXT  = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>`;
-const SVG_BOOK = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16l-8-3.6L4 21V5a2 2 0 0 1 2-2z"/></svg>`;
-const SVG_STAR = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.77 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>`;
-const SVG_SLID = `<svg class="svg-ico-sm" viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zm0-12v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>`;
-
-const LOOKBACK_DEFAULTS = {
-  candle_5m: "8h", candle_15m: "8h", candle_1h: "15d", candle_4h: "1m", candle_1d: "1y",
+/* ====== SF Symbols SVG calcados ====== */
+const SF = {
+  watchlist: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6.5 15.5l4-4 3 3 5.5-6.5"/><path d="M16 8h3v3"/></svg>`,
+  heatmap: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="3" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="3" y="15.8" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="15.8" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="15.8" width="5.2" height="5.2" rx="1.2"/></svg>`,
+  search: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="M20 20l-4.2-4.2"/></svg>`,
+  bookmarkFill: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 3.5A2.5 2.5 0 0 1 9 1h6a2.5 2.5 0 0 1 2.5 2.5v18.1a.9.9 0 0 1-1.45.71L12 18.8l-4.05 3.51a.9.9 0 0 1-1.45-.71V3.5z"/></svg>`,
+  bookmark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6.5 3.5A2 2 0 0 1 8.5 1.5h7a2 2 0 0 1 2 2v18l-5.5-4.3L6.5 21.5v-18z"/></svg>`,
+  bookmarkFillSm: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 3.5A2 2 0 0 1 8.5 1.5h7a2 2 0 0 1 2 2v18l-5.5-4.3L6.5 21.5v-18z"/></svg>`,
+  bookmarkSlash: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3h10a1 1 0 0 1 1 1v12"/><path d="M6 7v14l6-4.5L16.5 20"/><path d="M3 3l18 18"/></svg>`,
+  info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm1.5 11h-3a.9.9 0 0 1 0-1.8h.6v-4h-.5a.9.9 0 0 1 0-1.8h1.5a.9.9 0 0 1 .9.9v4.9h.5a.9.9 0 0 1 0 1.8z"/></svg>`,
+  chevRight: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+  chevLeft: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`,
+  chevDown: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+  chevUp: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>`,
+  lock: `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9A1.5 1.5 0 0 1 18.5 22h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>`,
+  sliders: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.2" fill="currentColor"/><circle cx="15" cy="12" r="2.2" fill="currentColor"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/></svg>`,
+  warn: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5L1.8 20.5a1 1 0 0 0 .87 1.5h18.66a1 1 0 0 0 .87-1.5L12 2.5zm0 6.3a1 1 0 0 1 1 1v4.4a1 1 0 1 1-2 0V9.8a1 1 0 0 1 1-1zm0 9.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/></svg>`,
+  arrowRightCircle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.3 5.3a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1 0 1.4l-4 4a1 1 0 1 1-1.4-1.4l2.3-2.3H7a1 1 0 1 1 0-2h7.6l-2.3-2.3a1 1 0 0 1 0-1.4z"/></svg>`,
+  link: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l2.92-2.92a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-2.92 2.92a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+  flag: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3a1 1 0 0 1 1 1v1h11.5a1 1 0 0 1 .8 1.6L16 10l2.3 3.4a1 1 0 0 1-.8 1.6H6v6a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1z"/></svg>`,
+  paperplane: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21.8 2.2a1 1 0 0 0-1.05-.22l-18 6.5a1 1 0 0 0 .06 1.9l7.1 2.2 2.2 7.1a1 1 0 0 0 1.9.06l6.5-18a1 1 0 0 0-.22-1.05z"/></svg>`,
+  clockLoop: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`,
+  clockLoopLg: `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>`,
+  docSearch: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6"/><path d="M14 2v6h6"/><circle cx="17" cy="17" r="3"/><path d="M21 21l-1.7-1.7"/></svg>`,
+  extLink: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>`,
+  trophy: `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v3h3a1 1 0 0 1 1 1c0 3.2-2.1 5.7-5 6.3A6 6 0 0 1 13 16v2h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2a6 6 0 0 1-4-2.7C4.1 12.7 2 10.2 2 7a1 1 0 0 1 1-1h3V3zm-2 5c.2 1.7 1.2 3 2.6 3.5A7.2 7.2 0 0 1 6 9V8H4zm16 0h-2v1a7.2 7.2 0 0 1-.6 2.5c1.4-.5 2.4-1.8 2.6-3.5z"/></svg>`,
+  star: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>`,
+  bolt: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6.5L9.5 22 20 10h-6.5L13 2z"/></svg>`,
+  timer: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>`,
+  clock: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4l2.8 1.7a1 1 0 1 1-1 1.7l-3.3-2A1 1 0 0 1 11 13V7a1 1 0 1 1 2 0v5.4z"/></svg>`,
+  sun: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  calendar: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  sparkles: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z"/></svg>`,
+  safari: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.8 6.2l-2.3 5.3-5.3 2.3 2.3-5.3 5.3-2.3z"/></svg>`,
+  checkSeal: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.5 1.8 3.1-.3 1.1 2.9 2.7 1.6-.7 3 1.3 2.8-2.2 2.2.3 3.1-3 .8-1.8 2.5-2.9-1-2.9 1-1.8-2.5-3-.8.3-3.1-2.2-2.2 1.3-2.8-.7-3 2.7-1.6 1.1-2.9 3.1.3L12 1.8zm-1.1 13.4l5.4-5.4-1.4-1.4-4 4-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`,
+  arrowDownCircle: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 9.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.4l2.3 2.3V7a1 1 0 1 1 2 0v4.6z"/></svg>`,
+  arrowDownApp: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M12 7v8m0 0l-3.2-3.2M12 15l3.2-3.2" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  refresh: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`,
 };
-const LOOKBACK_SPECS = [
-  { engine: "candle_5m", label: "Velas 5m", rec: "8h", choices: [["8h","8h"],["1d","1D"],["3d","3D"]] },
-  { engine: "candle_15m", label: "Velas 15m", rec: "8h", choices: [["8h","8h"],["2d","2D"],["5d","5D"]] },
-  { engine: "candle_1h", label: "Velas 1h", rec: "15d", choices: [["7d","7D"],["15d","15d"],["1m","1M"]] },
-  { engine: "candle_4h", label: "Velas 4h", rec: "1m", choices: [["15d","15d"],["1m","1M"],["3m","3M"]] },
-  { engine: "candle_1d", label: "Velas 1D", rec: "1y", choices: [["6m","6M"],["1y","1A"],["5y","5A"]] },
+
+document.getElementById("ico-tab-watchlist").innerHTML = SF.watchlist;
+document.getElementById("ico-tab-heatmap").innerHTML = SF.heatmap;
+document.getElementById("ico-tab-search").innerHTML = SF.search;
+document.getElementById("ico-tab-seguimiento").innerHTML = SF.bookmarkFill;
+
+/* ====== Presets exactos de Models.swift ====== */
+const HEATMAP_WINDOWS = ["5m", "1h", "Hoy", "1S", "1M", "1A", "5A"];
+
+const ENGINE_FILTERS = [
+  { id: "all", label: "Todas" },
+  { id: "candle_5m", label: "5m" },
+  { id: "candle_15m", label: "15m" },
+  { id: "candle_1h", label: "1h" },
+  { id: "candle_4h", label: "4h" },
+  { id: "candle_1d", label: "1D" },
+  { id: "macro_1w", label: "1 Sem" },
+  { id: "macro_2w", label: "2 Sem" },
+  { id: "macro_1m", label: "1 Mes" },
 ];
 
-const STATE = {
+function engineShortLabel(e) {
+  const m = { candle_5m: "5m", candle_15m: "15m", candle_1h: "1h", candle_4h: "4h", candle_1d: "1D", macro_1w: "1 Sem", macro_2w: "2 Sem", macro_1m: "1 Mes" };
+  return m[e] || e;
+}
+function engineBadgeTitle(e) {
+  const m = { candle_5m: "VELA 5 MIN", candle_15m: "VELA 15 MIN", candle_1h: "VELA 1 HORA", candle_4h: "VELA 4 HORAS", candle_1d: "VELA 1 DÍA", macro_1w: "MACRO 1 SEM", macro_2w: "MACRO 2 SEM", macro_1m: "MACRO 1 MES" };
+  return m[e] || String(e || "").toUpperCase();
+}
+function engineIcon(e) {
+  if (e === "candle_5m") return SF.bolt;
+  if (e === "candle_15m") return SF.timer;
+  if (e === "candle_1h" || e === "candle_4h") return SF.clock;
+  if (e === "candle_1d") return SF.sun;
+  if (e === "macro_1w" || e === "macro_2w" || e === "macro_1m") return SF.calendar;
+  return SF.sparkles;
+}
+
+const LOOKBACK_DEFAULTS = {
+  candle_5m: "8h",
+  candle_15m: "8h",
+  candle_1h: "15d",
+  candle_4h: "1mo",
+  candle_1d: "1y",
+};
+
+const LOOKBACK_SPECS = [
+  { engine: "candle_5m", title: "Velas de 5 minutos", recommendedKey: "8h", choices: [
+    { key: "4h", shortLabel: "4h", detail: "4h bolsa" },
+    { key: "8h", shortLabel: "8h", detail: "8h bolsa" },
+    { key: "2d", shortLabel: "2d", detail: "2 días" },
+    { key: "5d", shortLabel: "5d", detail: "5 días" },
+  ]},
+  { engine: "candle_15m", title: "Velas de 15 minutos", recommendedKey: "8h", choices: [
+    { key: "8h", shortLabel: "8h", detail: "8h bolsa" },
+    { key: "2d", shortLabel: "2d", detail: "2 días" },
+    { key: "5d", shortLabel: "5d", detail: "5 días" },
+    { key: "1mo", shortLabel: "1M", detail: "1 mes" },
+  ]},
+  { engine: "candle_1h", title: "Velas de 1 hora", recommendedKey: "15d", choices: [
+    { key: "5d", shortLabel: "5d", detail: "5 días" },
+    { key: "15d", shortLabel: "15d", detail: "15 días" },
+    { key: "1mo", shortLabel: "1M", detail: "1 mes" },
+    { key: "3mo", shortLabel: "3M", detail: "3 meses" },
+  ]},
+  { engine: "candle_4h", title: "Velas de 4 horas", recommendedKey: "1mo", choices: [
+    { key: "15d", shortLabel: "15d", detail: "15 días" },
+    { key: "1mo", shortLabel: "1M", detail: "1 mes" },
+    { key: "3mo", shortLabel: "3M", detail: "3 meses" },
+  ]},
+  { engine: "candle_1d", title: "Velas de 1 día", recommendedKey: "1y", choices: [
+    { key: "3mo", shortLabel: "3M", detail: "3 meses" },
+    { key: "6mo", shortLabel: "6M", detail: "6 meses" },
+    { key: "1y", shortLabel: "1A", detail: "1 año" },
+    { key: "3y", shortLabel: "3A", detail: "3 años" },
+    { key: "5y", shortLabel: "5A", detail: "5 años" },
+  ]},
+];
+
+/* ====== Estado global (espejo de SupabaseStore + @State de Swift) ====== */
+const state = {
   tab: "watchlist",
-  cat: "tecnologia_ia",
-  selectedTicker: "NVDA",
+  detailTicker: null,
+  selectedCategory: "tecnologia_ia",
+  // AssetDetail disclosures
+  openMicro: true,
+  openMacro: false,
+  openSupply: false,
+  openComp: false,
+  // Heatmap
+  hmWindow: "Hoy",
+  hmSlider: 1.0,
+  hmSelectedTicker: null,
+  heatmapChanges: {},
+  // Search
   searchQuery: "",
-  chartTf: "1d",
-  heatTf: "1d",
-  heatSlider: 1.0,
-  trackFilter: "all",
-  showMatrix: false,
-  lookback: JSON.parse(localStorage.getItem("pt_lookback_v1") || "null") || { ...LOOKBACK_DEFAULTS },
-  expandedSources: {},
-  selectedGlossary: {},
+  searchTicker: "SPCX",
+  selectedFlagNewsId: null,
+  showDeepDive: false,
+  // Seguimiento
+  filterMode: 1, // 0=Guardadas, 1=Todas, 2=Historial
+  selectedSpeed: "all",
+  // Inline UI states
+  glossarySel: {},
+  relExpanded: {},
+  // Data
   categories: [],
   assets: [],
   news: [],
   predictions: [],
   reactions: [],
-  candlesByTicker: {},
-  remoteVer: null,
+  sources: [],
+  candlesCache: {},
+  lookbackConfig: { ...LOOKBACK_DEFAULTS },
+  lastSyncText: "Sin sincronizar",
+  isLoading: false,
+  // Version checker (PWA)
+  remoteVersion: null,
   remoteNotes: "",
-  hasUpdate: false,
-  checkedVer: false,
-  lastSync: null,
+  checkedVersionOnce: false,
+  versionCheckFailed: false,
+  lastVersionCheckAt: null,
+  isCheckingVersion: false,
+  // Active sheet
+  sheet: null, // { type: 'trace'|'lookback'|'update', data: ... }
+  lookbackDraft: { ...LOOKBACK_DEFAULTS },
+  savingLookback: false,
 };
 
+const traceRegistry = new Map();
+let traceSeq = 1;
+function registerTrace(payload) {
+  const id = "tr_" + (traceSeq++);
+  traceRegistry.set(id, payload);
+  return id;
+}
+
+/* ====== Helpers ====== */
 function esc(s) {
-  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
-function toast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2300);
+function fmtNum(v, dec = 2) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(dec) : "0.00";
 }
-function parseJsonField(v, fallback) {
-  if (v == null) return fallback;
-  if (typeof v === "object") return v;
-  try { return JSON.parse(v); } catch { return fallback; }
+function fmtSigned(v, dec = 2) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "+0.00";
+  return (n >= 0 ? "+" : "") + n.toFixed(dec);
 }
-function cmpSemver(a, b) {
-  const pa = String(a || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
-  const pb = String(b || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
-  const n = Math.max(pa.length, pb.length);
-  for (let i = 0; i < n; i++) { const va = pa[i] || 0, vb = pb[i] || 0; if (va !== vb) return va > vb ? 1 : -1; }
-  return 0;
-}
-function shortDate(iso) {
-  if (!iso) return "";
+function parseDate(iso) {
+  if (!iso) return null;
   const d = new Date(iso);
-  return isNaN(d) ? String(iso).slice(0, 10) : d.toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return isNaN(d.getTime()) ? null : d;
+}
+function shortLocal(iso) {
+  const d = parseDate(iso);
+  if (!d) return "—";
+  const months = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${dd} ${months[d.getMonth()]} ${hh}:${mm}`;
 }
 function countdown(iso) {
-  if (!iso) return "";
-  const diff = new Date(iso).getTime() - Date.now();
-  if (isNaN(diff)) return "";
-  if (diff <= 0) return "Vencida";
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 48) return `${hrs}h ${mins % 60}m`;
-  return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
+  const end = parseDate(iso);
+  if (!end) return "—";
+  const diff = Math.floor((end.getTime() - Date.now()) / 1000);
+  if (diff <= 0) return "Vencido (auditando)";
+  const days = Math.floor(diff / 86400);
+  const hrs = Math.floor((diff % 86400) / 3600);
+  const mins = Math.floor((diff % 3600) / 60);
+  if (days > 0) return `${days}d ${hrs}h`;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
 }
-function engineBadge(et) {
-  return ({
-    candle_5m:"5m", candle_15m:"15m", candle_1h:"1h", candle_4h:"4h", candle_1d:"1D",
-    macro_1w:"Macro 1 Sem", macro_2w:"Macro 2 Sem", macro_1m:"Macro 1 Mes",
-  })[et] || et || "Señal";
+function compareSemver(a, b) {
+  const pa = String(a || "").replace(/^[vV.\s]+/, "").split(".").map(x => parseInt(x, 10) || 0);
+  const pb = String(b || "").replace(/^[vV.\s]+/, "").split(".").map(x => parseInt(x, 10) || 0);
+  const n = Math.max(pa.length, pb.length);
+  for (let i = 0; i < n; i++) {
+    const va = pa[i] || 0, vb = pb[i] || 0;
+    if (va !== vb) return va > vb ? 1 : -1;
+  }
+  return 0;
 }
-function lightBadge(tl, withLabel = false) {
-  const s = String(tl || "yellow").toLowerCase();
-  const cls = s === "green" ? "b-green" : (s === "red" ? "b-red" : "b-yellow");
-  const txt = s === "green" ? "VERDE" : (s === "red" ? "ROJO" : "AMARILLO");
-  return `<span class="badge ${cls}" style="padding:3px 6px;"><span class="dot"></span>${withLabel ? txt : ""}</span>`;
+function hasPwaUpdate() {
+  return Boolean(state.remoteVersion && compareSemver(state.remoteVersion, APP_VERSION) > 0);
 }
+function isPwaUpToDate() {
+  return state.checkedVersionOnce && !state.versionCheckFailed && !hasPwaUpdate();
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+/* ====== Supabase REST ====== */
 async function sbGet(path) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, cache: "no-store",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, Accept: "application/json" },
+    cache: "no-store",
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
-async function sbPatch(path, body) {
+async function sbWrite(path, method, body, prefer = "return=minimal") {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    method: "PATCH",
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    method,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      Prefer: prefer,
+    },
     body: JSON.stringify(body),
   });
-  if (!r.ok) throw new Error(`PATCH HTTP ${r.status}`);
+  return r.ok;
 }
-async function checkRemoteVersion(manual = false) {
+
+async function refreshAll(silent = false) {
+  if (!silent) {
+    state.isLoading = true;
+    document.getElementById("ptr-banner").classList.add("show");
+  }
   try {
-    const r = await fetch(`./pwa_version.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!r.ok) throw new Error();
-    const j = await r.json();
-    STATE.remoteVer = j.version || LOCAL_VERSION;
-    STATE.remoteNotes = j.notes || "";
-    STATE.hasUpdate = cmpSemver(STATE.remoteVer, LOCAL_VERSION) > 0;
-    STATE.checkedVer = true;
-    renderVersionBadge();
-    if (manual) toast(STATE.hasUpdate ? `Nueva v.${STATE.remoteVer} lista` : "App actualizada");
-  } catch { STATE.checkedVer = false; renderVersionBadge(); }
-}
-function renderVersionBadge() {
-  const el = document.getElementById("verBadge");
-  if (!el) return;
-  if (STATE.hasUpdate) { el.className = "ver-pill outdated"; el.innerHTML = `v.${esc(LOCAL_VERSION)} · Actualizar`; }
-  else if (STATE.checkedVer) { el.className = "ver-pill"; el.innerHTML = `<span class="dot"></span>v.${esc(LOCAL_VERSION)}`; }
-  else { el.className = "ver-pill neutral"; el.textContent = `v.${esc(LOCAL_VERSION)}`; }
-}
-async function forcePwaReload() {
-  toast("Actualizando...");
-  try {
-    if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); }
-    if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map((r) => r.update().catch(() => {}))); }
-  } catch {}
-  const u = new URL(window.location.href); u.searchParams.set("v", String(Date.now())); window.location.replace(u.toString());
-}
-function openVersionModal() {
-  const up = STATE.hasUpdate;
-  openModal(`
-    <div class="row" style="margin-bottom:12px;"><strong style="font-size:17px;">Versión de la App Web</strong><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
-    <div class="card"><div class="row">
-      <div><div class="sub">INSTALADA</div><div class="mono" style="font-size:19px;font-weight:800;color:${up?"var(--orange)":"var(--green)"};">v.${esc(LOCAL_VERSION)}</div></div>
-      <div style="text-align:right;"><div class="sub">ÚLTIMA EN GITHUB</div><div class="mono" style="font-size:19px;font-weight:800;color:var(--cyan);">v.${esc(STATE.remoteVer || LOCAL_VERSION)}</div></div>
-    </div></div>
-    ${up ? `<div class="card"><span class="lbl lbl-orange">QUÉ TRAE LA NUEVA VERSIÓN</span><div style="font-size:13px;">${esc(STATE.remoteNotes)}</div><button class="btn btn-orange" style="width:100%;margin-top:12px;padding:11px;" onclick="forcePwaReload()">Actualizar ahora al instante</button></div>`
-           : `<div class="card" style="font-size:13px;color:rgba(255,255,255,0.86);">Tu Web App coincide con la última versión en GitHub.</div>`}
-    <button class="btn btn-cyan" style="width:100%;padding:11px;" onclick="checkRemoteVersion(true).then(openVersionModal)">Comprobar actualizaciones ahora</button>
-  `);
-}
-async function loadAll(showFeedback = false) {
-  try {
-    const [cats, assets, news, preds, reacts] = await Promise.all([
+    const [cats, assets, news, preds, reacts, srcs] = await Promise.all([
       sbGet("categories?select=*&order=sort_order.asc"),
       sbGet("assets?select=*&order=rank.asc"),
-      sbGet("news_items?select=*&order=published_at.desc&limit=120"),
-      sbGet("predictions?select=*&order=confidence_pct.desc&limit=200"),
-      sbGet("action_reactions?select=*&order=ts_utc.desc&limit=30"),
+      sbGet("news_items?select=*&order=published_at.desc&limit=140"),
+      sbGet("predictions?select=*&status=neq.invalidated&order=confidence_pct.desc&limit=200"),
+      sbGet("action_reactions?select=*&order=ts_utc.desc&limit=40"),
+      sbGet("source_health?select=*&order=red_strikes.desc"),
     ]);
-    STATE.categories = cats || [];
-    STATE.assets = assets || [];
-    STATE.news = (news || []).map((n) => ({ ...n, glossary: parseJsonField(n.glossary, []), traceability: parseJsonField(n.traceability, {}) }));
-    STATE.predictions = (preds || []).map((p) => ({ ...p, traceability: parseJsonField(p.traceability, {}), calibration_matrix: parseJsonField(p.calibration_matrix, []) }));
-    STATE.reactions = reacts || [];
-    STATE.lastSync = new Date();
-    if (showFeedback) toast("Datos actualizados");
+    state.categories = cats || [];
+    state.assets = assets || [];
+    state.news = news || [];
+    state.predictions = preds || [];
+    state.reactions = reacts || [];
+    state.sources = (srcs || []).filter(s => s.source_id !== "__config_lookback__");
+
+    const cfgRow = (srcs || []).find(s => s.source_id === "__config_lookback__");
+    if (cfgRow && cfgRow.last_alert) {
+      try {
+        const parsed = JSON.parse(cfgRow.last_alert);
+        state.lookbackConfig = { ...LOOKBACK_DEFAULTS, ...parsed };
+      } catch (_) {}
+    }
+
+    if (state.hmWindow === "Hoy" && state.hmSlider >= 0.99) {
+      for (const a of state.assets) {
+        state.heatmapChanges[a.ticker] = Number(a.change_pct_1d ?? 0);
+      }
+    }
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    state.lastSyncText = `En vivo ${hh}:${mm}:${ss}`;
+
+    if (state.assets.length && !state.assets.some(a => a.ticker === state.searchTicker)) {
+      state.searchTicker = state.assets[0].ticker;
+    }
+
     render();
-    if (STATE.tab === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
-  } catch { if (showFeedback) toast("Sin conexión con Supabase"); }
+    if (state.tab === "search") {
+      const ca = getCurrentSearchAsset();
+      if (ca && !state.candlesCache[`${ca.ticker}_1d`]) {
+        loadCandles(ca.ticker, "1d", 1300).then(() => render());
+      }
+    }
+    if (state.detailTicker && !state.candlesCache[`${state.detailTicker}_1d`]) {
+      loadCandles(state.detailTicker, "1d", 120).then(() => render());
+    }
+  } catch (e) {
+    if (!silent) showToast("Error al conectar con Supabase");
+  } finally {
+    state.isLoading = false;
+    document.getElementById("ptr-banner").classList.remove("show");
+  }
 }
-async function loadCandles(ticker, tf) {
-  if (!ticker) return;
+
+async function loadCandles(ticker, timeframe = "1d", limit = 1300) {
+  const key = `${ticker}_${timeframe}`;
   try {
-    const rows = await sbGet(`price_candles?select=ts_utc,open,high,low,close,volume&ticker=eq.${encodeURIComponent(ticker)}&timeframe=eq.${encodeURIComponent(tf)}&order=ts_utc.desc&limit=120`);
-    STATE.candlesByTicker[`${ticker}_${tf}`] = (rows || []).reverse();
-    if (STATE.tab === "search" && STATE.selectedTicker === ticker && STATE.chartTf === tf) drawChart();
-  } catch {}
+    const enc = encodeURIComponent(ticker);
+    const rows = await sbGet(`price_candles?select=*&ticker=eq.${enc}&timeframe=eq.${timeframe}&order=ts_utc.desc&limit=${limit}`);
+    state.candlesCache[key] = (rows || []).reverse();
+  } catch (_) {}
 }
-function setTab(t) {
-  STATE.tab = t;
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
-  document.getElementById("pageTitle").textContent = ({ watchlist:"Watchlist", heatmap:"Mapa Calor", search:"Buscar", tracking:"Seguimiento" })[t];
+
+async function updateHeatmap(win, sliderFrac) {
+  state.hmWindow = win;
+  state.hmSlider = sliderFrac;
+  if (win === "Hoy" && sliderFrac >= 0.99) {
+    for (const a of state.assets) {
+      state.heatmapChanges[a.ticker] = Number(a.change_pct_1d ?? 0);
+    }
+    render();
+    return;
+  }
+  const map = {
+    "5m": { tf: "5m", span: 12 },
+    "1h": { tf: "1h", span: 6 },
+    "Hoy": { tf: "1h", span: 7 },
+    "1S": { tf: "1d", span: 5 },
+    "1M": { tf: "1d", span: 22 },
+    "1A": { tf: "1d", span: 252 },
+    "5A": { tf: "1d", span: 1250 },
+  };
+  const cfg = map[win] || { tf: "1d", span: 5 };
+  await Promise.all(state.assets.map(async (a) => {
+    const key = `${a.ticker}_${cfg.tf}`;
+    if (!state.candlesCache[key]) {
+      await loadCandles(a.ticker, cfg.tf, cfg.tf === "1d" ? 1300 : 120);
+    }
+    const arr = state.candlesCache[key];
+    if (!arr || arr.length < 2) return;
+    const endIdx = Math.max(1, Math.min(arr.length - 1, Math.floor((arr.length - 1) * Math.max(0.05, sliderFrac))));
+    const startIdx = Math.max(0, endIdx - cfg.span);
+    const c0 = Number(arr[startIdx].close), c1 = Number(arr[endIdx].close);
+    if (c0 > 0 && Number.isFinite(c1)) {
+      state.heatmapChanges[a.ticker] = ((c1 - c0) / c0) * 100.0;
+    }
+  }));
   render();
-  if (t === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
-}
-function openModal(html) { document.getElementById("modalBody").innerHTML = html; document.getElementById("modalBg").classList.add("open"); }
-function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
-
-function openTraceModal(title, tl, trace, extra = {}) {
-  const tr = trace || {};
-  const causes = Array.isArray(tr.top_3_causes) ? tr.top_3_causes : [];
-  const steps = Array.isArray(tr.steps) ? tr.steps : [];
-  const relNews = Array.isArray(tr.related_news) ? tr.related_news : [];
-  openModal(`
-    <div class="row" style="margin-bottom:10px;">${lightBadge(tl, true)}<button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
-    <div style="font-size:16px;font-weight:800;margin-bottom:12px;">${esc(title)}</div>
-    ${tr.verified_reality ? `<div class="card"><span class="lbl lbl-green">REALIDAD VERIFICADA</span><div style="font-size:13px;">${esc(tr.verified_reality)}</div></div>` : ""}
-    ${extra.bias ? `<div class="card"><span class="lbl lbl-yellow">SESGO EDITORIAL / TONO</span><div style="font-size:13px;">${esc(extra.bias)}</div></div>` : ""}
-    ${causes.length ? `<div class="card"><span class="lbl lbl-cyan">TOP 3 CAUSAS CON DATOS REALES</span>${causes.map((c,i)=>`<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(c)}</div></div>`).join("")}</div>` : ""}
-    ${steps.length ? `<div class="card"><div class="row"><span class="lbl lbl-cyan" style="margin:0;">LÍNEA DE PENSAMIENTO (CROSS-REFERENCING)</span><span class="badge ${steps.length>=5?"b-green":"b-yellow"}">${steps.length} pasos</span></div>${steps.map((s,i)=>`<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(s)}</div></div>`).join("")}</div>` : ""}
-    ${relNews.length ? `<div class="card"><div class="row"><span class="lbl lbl-cyan" style="margin:0;">FUENTES Y NOTICIAS DE RESPALDO</span><span class="badge b-green">${relNews.length} fuentes</span></div>${relNews.map((n)=>`<div class="source-item"><div class="row"><span class="badge b-cyan">${esc(n.source||"Fuente")}</span><span class="sub">${esc(shortDate(n.published_at))}</span></div><div style="font-size:13px;font-weight:700;margin-top:4px;">${esc(n.title)}</div><div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:3px;">${esc(n.summary)}</div>${n.url?`<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir noticia original</a>`:""}</div>`).join("")}</div>` : ""}
-    ${extra.sourceUrl ? `<a class="btn btn-cyan" style="width:100%;text-decoration:none;padding:11px;" href="${esc(extra.sourceUrl)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>` : ""}
-  `);
 }
 
-function openAssetModal(ticker) {
-  const a = STATE.assets.find((x) => x.ticker === ticker); if (!a) return;
-  const aNews = STATE.news.filter((n) => n.ticker === ticker || n.scope === "macro").slice(0, 14);
-  const sup = parseJsonField(a.suppliers, []), comp = parseJsonField(a.competitors, []);
-  openModal(`
-    <div class="row" style="margin-bottom:10px;">
-      <div><div style="font-size:20px;font-weight:800;">${esc(a.ticker)} · ${esc(a.name)}</div><div class="sub">$${Number(a.last_price||0).toFixed(2)} · ATR 14d: ${Number(a.atr_pct_14d||0).toFixed(2)}% · ${esc(a.local_currency||"USD")}</div></div>
-      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+async function toggleWatchlist(predId) {
+  const pred = state.predictions.find(p => p.id === predId);
+  if (!pred) return;
+  const nextVal = !pred.in_watchlist;
+  pred.in_watchlist = nextVal;
+  render();
+  const ok = await sbWrite(`predictions?id=eq.${encodeURIComponent(pred.id)}`, "PATCH", { in_watchlist: nextVal });
+  if (ok) {
+    showToast(nextVal ? "Guardado en espejo (ambos iPhones)" : "Quitado de seguimiento");
+  } else {
+    pred.in_watchlist = !nextVal;
+    render();
+    showToast("No se pudo sincronizar cambio");
+  }
+}
+
+async function saveLookbackConfig() {
+  state.savingLookback = true;
+  renderSheet();
+  const nextCfg = { ...state.lookbackDraft };
+  state.lookbackConfig = nextCfg;
+  const row = [{
+    source_id: "__config_lookback__",
+    name: "Ventanas de análisis (Lookback)",
+    active: true,
+    red_strikes: 0,
+    last_alert: JSON.stringify(nextCfg),
+  }];
+  const ok = await sbWrite("source_health?on_conflict=source_id", "POST", row, "resolution=merge-duplicates,return=minimal");
+  state.savingLookback = false;
+  closeSheet();
+  if (ok) {
+    showToast("Ventanas guardadas · actualizando en ≤20 seg");
+    setTimeout(() => refreshAll(true), 22000);
+  } else {
+    showToast("No se pudieron guardar las ventanas");
+  }
+}
+
+function shareWhatsApp(predId) {
+  const p = state.predictions.find(x => x.id === predId);
+  if (!p) return;
+  const speedLabel = engineBadgeTitle(p.engine_type);
+  const msg = `Proyecto Trading · ${p.ticker} [${speedLabel}] (${String(p.direction || "").toUpperCase()}) · Confianza: ${Math.trunc(p.confidence_pct || 0)}% (${p.pattern_reps || 0} reps). ${p.summary_plain_es || ""}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+}
+
+async function checkPwaVersion(force = false) {
+  if (state.isCheckingVersion) return;
+  if (!force && state.lastVersionCheckAt && (Date.now() - state.lastVersionCheckAt.getTime()) < 60000) return;
+  state.isCheckingVersion = true;
+  if (state.sheet?.type === "update") renderSheet();
+  try {
+    const r = await fetch(`./pwa_version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    state.remoteVersion = data.version || APP_VERSION;
+    state.remoteNotes = data.notes || "";
+    state.versionCheckFailed = false;
+    state.checkedVersionOnce = true;
+    state.lastVersionCheckAt = new Date();
+  } catch (_) {
+    state.versionCheckFailed = true;
+    state.checkedVersionOnce = true;
+  } finally {
+    state.isCheckingVersion = false;
+    renderNav();
+    if (state.sheet?.type === "update") renderSheet();
+  }
+}
+
+async function hardReloadPwa() {
+  showToast("Actualizando versión...");
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update().catch(() => {})));
+    }
+  } catch (_) {}
+  window.location.href = `${window.location.pathname}?v=${Date.now()}`;
+}
+
+/* ====== Componentes HTML exactos de Components.swift ====== */
+function renderTrafficBadge(status, label = false) {
+  const s = String(status || "yellow").toLowerCase();
+  const cls = s === "green" ? "tl-green" : (s === "red" ? "tl-red" : "tl-yellow");
+  const txt = s === "green" ? "VERDE" : (s === "red" ? "ROJO" : "AMARILLO");
+  return `<span class="tl-badge ${cls} ${label ? "labeled" : ""}"><span class="tl-dot"></span>${label ? `<span class="tl-txt">${txt}</span>` : ""}</span>`;
+}
+
+function renderVersionBadge() {
+  if (hasPwaUpdate()) {
+    return `<button class="ver-badge upd" onclick="openUpdateSheet()">${SF.arrowDownCircle}<span>v.${APP_VERSION} · Actualizar</span></button>`;
+  }
+  if (isPwaUpToDate()) {
+    return `<button class="ver-badge ok" onclick="openUpdateSheet()"><span class="ver-dot"></span><span>v.${APP_VERSION}</span></button>`;
+  }
+  return `<button class="ver-badge idle" onclick="openUpdateSheet()"><span>v.${APP_VERSION}</span></button>`;
+}
+
+function renderDualLanguage(tech, plain, glossary = [], blockKey = "") {
+  const gList = Array.isArray(glossary) ? glossary : [];
+  const selTerm = state.glossarySel[blockKey] || null;
+  let html = `<div class="dual-block">`;
+  if (tech) {
+    html += `<div class="col-gap4">
+      <div class="dual-label c-cyan">TÉCNICO FINANCIERO</div>
+      <div class="dual-text">${esc(tech)}</div>`;
+    if (gList.length) {
+      html += `<div class="hscroll gap6" style="margin-top:2px;">` + gList.map((g, idx) => {
+        const isSel = selTerm === g.term;
+        return `<button class="gloss-chip ${isSel ? "active" : ""}" onclick="toggleGlossary('${esc(blockKey)}', ${idx}, this)" data-term="${esc(g.term)}" data-plain="${esc(g.plain)}">${esc(g.term)}</button>`;
+      }).join("") + `</div>`;
+      const found = gList.find(x => x.term === selTerm);
+      if (found) {
+        html += `<div class="gloss-def"><strong>${esc(found.term)}:</strong> ${esc(found.plain)}</div>`;
+      }
+    }
+    html += `</div>`;
+  }
+  if (plain) {
+    html += `<div class="plain-box">
+      <div class="dual-label c-green">ESPAÑOL NORMAL</div>
+      <div class="dual-text">${esc(plain)}</div>
+    </div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function renderNewsCard(n, keyPrefix) {
+  const trId = registerTrace({
+    title: n.title_original,
+    trafficLight: n.traffic_light || "yellow",
+    sourceName: n.source_id,
+    sourceUrl: n.source_url,
+    bias: n.editorial_bias,
+    trace: n.traceability,
+    extraNote: n.rumor_residual_note,
+  });
+  const imp = String(n.impact_level || "medium").toUpperCase();
+  return `<div class="news-card">
+    <div class="news-meta">
+      ${renderTrafficBadge(n.traffic_light || "yellow", true)}
+      <span class="impact-pill ${n.impact_level === "high" ? "high" : ""}">${esc(imp)}</span>
+      <span style="flex:1"></span>
+      <span class="sec" style="font-size:11px;">${esc(shortLocal(n.published_at))}</span>
+      <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
     </div>
-    <div class="card">
-      <div class="row-wrap"><span class="badge b-cyan">Proveedores: ${esc(sup.join(", ")||"—")}</span><span class="badge b-yellow">Competencia: ${esc(comp.join(", ")||"—")}</span></div>
-      <button class="btn btn-cyan" style="width:100%;margin-top:10px;" onclick="STATE.selectedTicker='${esc(a.ticker)}';closeModal();setTab('search');">Ver gráfica y predicciones de ${esc(a.ticker)}</button>
+    <div class="news-title">${esc(n.title_original)}</div>
+    ${n.was_translated ? `<div class="c-yellow" style="font-size:11px;">Traducido de: ${esc(n.original_lang || "otro idioma")}</div>` : ""}
+    ${n.is_debunked_rumor ? `<div class="c-yellow" style="font-size:11px;font-weight:700;">Rumor desmentido · ${esc(n.rumor_residual_note || "Ver efecto residual en botón i")}</div>` : ""}
+    ${renderDualLanguage(n.summary_tech, n.summary_plain_es, n.glossary || [], `${keyPrefix}_${n.id}`)}
+  </div>`;
+}
+
+function renderCalibrationMatrix(cells, observedPct, observedReps) {
+  if (!Array.isArray(cells) || !cells.length) return "";
+  const repsSet = [...new Set(cells.map(c => c.min_reps))].sort((a, b) => b - a);
+  const accSet = [...new Set(cells.map(c => c.min_accuracy))].sort((a, b) => a - b);
+  const repsList = repsSet.length ? repsSet : [40, 20, 10, 5];
+  const accList = accSet.length ? accSet : [60, 70, 80, 85, 90, 95];
+  const obsAcc = Number(observedPct ?? cells[0]?.observed_accuracy ?? 0);
+  const obsReps = Number(observedReps ?? cells[0]?.observed_reps ?? 0);
+
+  let badgeText = "▼ AUTOCALIBRADO", badgeColor = "var(--yellow)", badgeBg = "rgba(250,191,46,0.16)";
+  if (obsAcc >= 85 && obsReps >= 20) {
+    badgeText = "▲ ARRIBA DE BASE (ÉLITE)"; badgeColor = "var(--cyan)"; badgeBg = "rgba(61,189,249,0.16)";
+  } else if (obsAcc >= 80 && obsReps >= 20) {
+    badgeText = "✓ CUMPLE BASE (≥80%)"; badgeColor = "var(--green)"; badgeBg = "rgba(33,212,140,0.16)";
+  }
+
+  const colStyle = `grid-template-columns: 42px repeat(${accList.length}, 1fr);`;
+
+  return `<div class="cal-box">
+    <div class="row-between">
+      <span class="c-cyan" style="font-size:10px;font-weight:700;">MATRIZ DE CALIBRACIÓN (REPS vs % REAL)</span>
+      <span style="font-size:9px;font-weight:700;color:${badgeColor};background:${badgeBg};padding:2px 6px;border-radius:999px;white-space:nowrap;">${badgeText}</span>
     </div>
-    ${aNews.map((n) => {
-      const gloss = Array.isArray(n.glossary) ? n.glossary : [];
-      const selTerm = STATE.selectedGlossary[n.id];
-      return `
-        <div class="card">
-          <div class="row">${lightBadge(n.traffic_light, true)}<span class="sub">${esc(n.source_id||"")} · ${esc(shortDate(n.published_at))}</span></div>
-          <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(n.title_original)}</div>
-          <div class="dual-box">
-            ${n.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO FINANCIERO</span>${esc(n.summary_tech)}</div>` : ""}
-            ${gloss.length ? `<div class="row-wrap">${gloss.map((g)=>`<button class="gloss-chip" onclick="STATE.selectedGlossary['${esc(n.id)}']=STATE.selectedGlossary['${esc(n.id)}']==='${esc(g.term)}'?null:'${esc(g.term)}';openAssetModal('${esc(ticker)}');">${esc(g.term)}</button>`).join("")}</div>` : ""}
-            ${selTerm ? `<div class="sub" style="color:var(--cyan);">Glosario · ${esc(selTerm)}: ${esc((gloss.find(x=>x.term===selTerm)||{}).plain||"")}</div>` : ""}
-            ${n.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(n.summary_plain_es)}</div>` : ""}
+    <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.92);">Dato real observado (sin tope): ${fmtNum(obsAcc, 1)}% de acierto en ${obsReps} repeticiones</div>
+    <div class="cal-row" style="${colStyle}">
+      <span class="sec" style="font-size:10px;font-weight:700;">Reps</span>
+      ${accList.map(a => `<span style="text-align:center;font-size:10px;font-weight:700;color:${a === 80 ? "var(--green)" : (a > 80 ? "var(--cyan)" : "var(--secondary)")};">${a === 80 ? "80%★" : a + "%"}</span>`).join("")}
+    </div>
+    ${repsList.map(r => `<div class="cal-row" style="${colStyle}">
+      <span style="font-size:10px;font-weight:700;color:${r === 20 ? "var(--green)" : "#fff"};">${r}+</span>
+      ${accList.map(a => {
+        const hit = Boolean(cells.find(c => c.min_reps === r && c.min_accuracy === a)?.matched);
+        const cls = !hit ? "" : (a >= 85 ? "hit-c" : (a >= 80 ? "hit-g" : "hit-y"));
+        return `<span class="cal-cell ${cls}">${hit ? "SÍ" : "—"}</span>`;
+      }).join("")}
+    </div>`).join("")}
+    <div class="cal-help">
+      <div style="font-weight:700;color:#fff;">¿Cómo se lee esta tabla?</div>
+      <div>• Filas (Reps): veces mínimas que ocurrió el patrón (20+ es tu base).</div>
+      <div>• Columnas (%): efectividad real. 80%★ es la base mínima.</div>
+      <div>• Izquierda (60–70% amarillo): autocalibrado a la baja. Derecha (85–95% azul): patrones élite que superan tu base sin tope.</div>
+    </div>
+  </div>`;
+}
+
+function renderRelatedNewsInline(items, predId) {
+  if (!Array.isArray(items) || !items.length) return "";
+  const exp = Boolean(state.relExpanded[predId]);
+  return `<div>
+    <button class="rel-toggle" onclick="toggleRelated('${esc(predId)}')">
+      <span class="c-cyan" style="display:inline-flex;">${SF.docSearch}</span>
+      <span>Fuentes de respaldo (${items.length}) · Resumen y enlaces</span>
+      <span style="flex:1"></span>
+      <span class="sec" style="display:inline-flex;">${exp ? SF.chevUp : SF.chevDown}</span>
+    </button>
+    ${exp ? `<div class="rel-list">` + items.map(it => `<div class="rel-item">
+      <div class="row-gap">
+        ${renderTrafficBadge(it.traffic_light || "yellow", false)}
+        <span class="c-cyan" style="font-size:11px;font-weight:700;">${esc(it.source || "Fuente")}</span>
+        <span style="flex:1"></span>
+        ${it.published_at ? `<span class="sec" style="font-size:11px;">${esc(shortLocal(it.published_at))}</span>` : ""}
+      </div>
+      <div style="font-size:12px;font-weight:700;color:#fff;">${esc(it.title)}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.34;">${esc(it.summary)}</div>
+      ${it.url ? `<a class="rel-link" href="${esc(it.url)}" target="_blank" rel="noopener">${SF.extLink}<span>Abrir fuente original</span></a>` : ""}
+    </div>`).join("") + `</div>` : ""}
+  </div>`;
+}
+
+function renderPredictionSummaryCard(p, trId) {
+  const isUp = p.direction === "up";
+  const isDown = p.direction === "down";
+  const dirCls = isUp ? "dir-up" : (isDown ? "dir-down" : "dir-flat");
+  const dirTxt = isUp ? "SUBE" : (isDown ? "BAJA" : "LATERAL");
+  const speedLabel = engineBadgeTitle(p.engine_type);
+  const conf = Number(p.confidence_pct ?? 0);
+  const confColor = conf >= 85 ? "var(--cyan)" : (conf >= 80 ? "var(--green)" : "var(--yellow)");
+
+  // Paper trading ($100 USD) exacto de Views.swift
+  let paperHtml = "";
+  if ((p.status === "hit" || p.status === "miss") && p.simulated_return_pct != null) {
+    const ret = Number(p.simulated_return_pct);
+    const adjRet = isDown ? -ret : ret;
+    const realVal = 100.0 * (1.0 + adjRet / 100.0);
+    paperHtml = `<div style="font-size:11px;font-weight:700;color:${p.status === "hit" ? "var(--green)" : "var(--red)"};">Resultado Paper Trading: $100 USD → $${fmtNum(realVal, 2)} USD (${fmtSigned(adjRet, 2)}%) · Salida $${fmtNum(p.actual_exit_price || 0, 2)}</div>`;
+  } else if (p.entry_price > 0 && p.target_high != null && p.target_low != null) {
+    const entry = Number(p.entry_price);
+    const target = isUp ? Number(p.target_high) : Number(p.target_low);
+    const simPct = isUp ? ((target - entry) / entry) * 100 : ((entry - target) / entry) * 100;
+    const simVal = 100.0 * (1.0 + simPct / 100.0);
+    paperHtml = `<div class="c-green" style="font-size:11px;font-weight:700;">Simulación Paper Trading: $100 USD → $${fmtNum(simVal, 2)} USD (${fmtSigned(simPct, 2)}%)</div>`;
+  }
+
+  const tr = p.traceability || {};
+  let lbHtml = "";
+  if (tr.lookback_label) {
+    lbHtml = `<div class="lb-strip">
+      <span class="c-cyan" style="display:inline-flex;">${SF.clockLoop}</span>
+      <span>Ventana: ${esc(tr.lookback_label)} (${tr.bars_scanned || 0} velas · ${esc(tr.lookback_from || "")} → ${esc(tr.lookback_to || "")})</span>
+    </div>`;
+  }
+
+  let compsHtml = "";
+  if (Array.isArray(tr.window_comparison) && tr.window_comparison.length) {
+    compsHtml = `<div class="col-gap4">
+      <div class="sec" style="font-size:9px;font-weight:700;">COMPARATIVA POR VENTANA (CORTO · MEDIANO · LARGO)</div>
+      <div class="win-comp-grid">` + tr.window_comparison.map(item => {
+        const isSel = item.is_selected === true;
+        let col = "var(--secondary)";
+        if (item.pct != null) col = item.pct >= 85 ? "var(--cyan)" : (item.pct >= 80 ? "var(--green)" : "var(--yellow)");
+        const arrow = item.direction === "up" ? "↑" : (item.direction === "down" ? "↓" : "→");
+        return `<div class="win-comp-cell ${isSel ? "sel" : ""}">
+          <div style="font-size:9px;font-weight:700;color:${isSel ? "var(--cyan)" : "var(--secondary)"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${esc(item.tier)} · ${esc(item.label)}</div>
+          ${item.pct != null
+            ? `<div class="num" style="font-size:12px;font-weight:700;color:${col};">${arrow} ${fmtNum(item.pct, 1)}%</div>`
+            : `<div class="sec" style="font-size:11px;">Sin muestra</div>`}
+          <div class="sec" style="font-size:9px;">${item.reps || 0} reps</div>
+        </div>`;
+      }).join("") + `</div></div>`;
+  }
+
+  return `<div class="pred-inner">
+    <div class="row-gap">
+      <span class="engine-pill">${engineIcon(p.engine_type)}<span>${esc(speedLabel)}</span></span>
+      <span style="flex:1"></span>
+      <span class="sec" style="font-size:11px;font-weight:${p.status === "active" ? "700" : "400"};">${p.status === "active" ? "Vence: " + esc(countdown(p.expires_at)) : esc(shortLocal(p.expires_at))}</span>
+      <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
+    </div>
+    <div class="row-gap" style="flex-wrap:wrap;">
+      <span class="dir-pill ${dirCls}">${dirTxt}</span>
+      ${p.target_low != null && p.target_high != null ? `<span class="num" style="font-size:12px;font-weight:700;color:#fff;">Rango: $${fmtNum(p.target_low, 2)} – $${fmtNum(p.target_high, 2)}</span>` : ""}
+      <span style="flex:1"></span>
+      <span class="num" style="font-size:12px;font-weight:700;color:${confColor};">${fmtNum(conf, 1)}% (${p.pattern_reps || 0} reps)</span>
+    </div>
+    ${lbHtml}
+    ${compsHtml}
+    ${paperHtml}
+    ${p.uncertainty_flag && p.uncertainty_reason ? `<div class="row-gap c-yellow" style="font-size:11px;align-items:flex-start;">${SF.warn}<span>${esc(p.uncertainty_reason)}</span></div>` : ""}
+    ${p.scenario_a ? `<div style="font-size:12px;color:rgba(33,212,140,0.95);line-height:1.35;">${esc(p.scenario_a)}</div>` : ""}
+    ${p.scenario_b ? `<div style="font-size:12px;color:rgba(245,74,107,0.95);line-height:1.35;">${esc(p.scenario_b)}</div>` : ""}
+    ${renderDualLanguage(p.summary_tech, p.summary_plain_es, [], `pred_${p.id}`)}
+    ${renderCalibrationMatrix(p.calibration_matrix, p.confidence_pct, p.pattern_reps)}
+    <div class="pred-actions">
+      <button class="btn-watch ${p.in_watchlist ? "saved" : ""}" onclick="toggleWatchlist('${esc(p.id)}')">
+        ${p.in_watchlist ? SF.bookmarkFillSm : SF.bookmark}
+        <span>${p.in_watchlist ? "En seguimiento" : "Guardar en seguimiento"}</span>
+      </button>
+      <button class="btn-wa" onclick="shareWhatsApp('${esc(p.id)}')">
+        ${SF.paperplane}
+        <span>WhatsApp</span>
+      </button>
+    </div>
+    ${renderRelatedNewsInline(tr.related_news || [], p.id)}
+  </div>`;
+}
+
+/* ====== SVG Charts (estilo Swift Charts) ====== */
+function renderMiniAreaChart(candles, isPos) {
+  const recent = (candles || []).slice(-60).filter(c => Number.isFinite(Number(c.close)));
+  if (recent.length < 2) return "";
+  const vals = recent.map(c => Number(c.close));
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const pad = (maxV - minV) * 0.08 || 1;
+  const lo = minV - pad, hi = maxV + pad;
+  const W = 340, H = 110, padR = 40, padT = 8, padB = 8;
+  const plotW = W - padR, plotH = H - padT - padB;
+  const pts = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * plotW;
+    const y = padT + (1 - (v - lo) / (hi - lo)) * plotH;
+    return [x, y];
+  });
+  const lineD = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const areaD = `${lineD} L${pts[pts.length - 1][0].toFixed(1)},${(H - padB).toFixed(1)} L0,${(H - padB).toFixed(1)} Z`;
+  const stroke = isPos ? "rgb(33,212,140)" : "rgb(245,74,107)";
+  const fill = isPos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)";
+  const ticks = [hi, (hi + lo) / 2, lo];
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:110px;display:block;">
+    ${ticks.map(t => {
+      const y = padT + (1 - (t - lo) / (hi - lo)) * plotH;
+      return `<line x1="0" y1="${y.toFixed(1)}" x2="${plotW}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="0.7"/>
+        <text x="${W - 2}" y="${(y + 3).toFixed(1)}" fill="rgba(235,235,245,0.55)" font-size="9" text-anchor="end">$${t.toFixed(0)}</text>`;
+    }).join("")}
+    <path d="${areaD}" fill="${fill}"/>
+    <path d="${lineD}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+function renderHistoryFlagChart(candles, assetNews) {
+  const recent = (candles || []).slice(-90).filter(c => Number.isFinite(Number(c.close)));
+  if (recent.length < 2) {
+    return `<div style="height:120px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--secondary);font-size:12px;"><div class="spinner"></div><span>Cargando gráfica de 5 años...</span></div>`;
+  }
+  const times = recent.map(c => parseDate(c.ts_utc)?.getTime() || 0);
+  const vals = recent.map(c => Number(c.close));
+  const minT = times[0], maxT = times[times.length - 1] || (minT + 1);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  const padV = (maxV - minV) * 0.1 || 1;
+  const lo = minV - padV, hi = maxV + padV;
+
+  const W = 340, H = 170, padL = 4, padR = 44, padT = 10, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xOf = (t) => padL + ((t - minT) / Math.max(1, maxT - minT)) * plotW;
+  const yOf = (v) => padT + (1 - (v - lo) / (hi - lo)) * plotH;
+
+  const lineD = recent.map((c, i) => `${i === 0 ? "M" : "L"}${xOf(times[i]).toFixed(1)},${yOf(vals[i]).toFixed(1)}`).join(" ");
+  const yTicks = [hi, lo + (hi - lo) * 0.66, lo + (hi - lo) * 0.33, lo];
+
+  const months = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const fmtX = (ms) => {
+    const d = new Date(ms);
+    return `${d.getDate()} ${months[d.getMonth()]}`;
+  };
+  const xTicks = [minT, minT + (maxT - minT) * 0.5, maxT];
+
+  const flagPoints = (assetNews || [])
+    .filter(n => {
+      const t = parseDate(n.published_at)?.getTime();
+      return t && t >= minT;
+    })
+    .slice(0, 12)
+    .map(n => {
+      const nt = parseDate(n.published_at).getTime();
+      let bestI = 0, bestDiff = Infinity;
+      for (let i = 0; i < times.length; i++) {
+        const d = Math.abs(times[i] - nt);
+        if (d < bestDiff) { bestDiff = d; bestI = i; }
+      }
+      const l = String(n.traffic_light || "yellow").toLowerCase();
+      const fill = l === "green" ? "rgb(33,212,140)" : (l === "red" ? "rgb(245,74,107)" : "rgb(250,191,46)");
+      return { id: n.id, x: xOf(Math.min(maxT, nt)), y: yOf(vals[bestI]), fill };
+    });
+
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:170px;display:block;">
+    ${yTicks.map(v => {
+      const y = yOf(v);
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + plotW}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.08)" stroke-width="0.7"/>
+        <text x="${W - 2}" y="${(y + 3).toFixed(1)}" fill="rgba(235,235,245,0.55)" font-size="9" text-anchor="end">$${v.toFixed(0)}</text>`;
+    }).join("")}
+    ${xTicks.map((t, idx) => {
+      const x = xOf(t);
+      const anchor = idx === 0 ? "start" : (idx === 2 ? "end" : "middle");
+      return `<text x="${x.toFixed(1)}" y="${H - 5}" fill="rgba(235,235,245,0.5)" font-size="9" text-anchor="${anchor}">${fmtX(t)}</text>`;
+    }).join("")}
+    <path d="${lineD}" fill="none" stroke="rgb(61,189,249)" stroke-width="2" stroke-linejoin="round"/>
+    ${flagPoints.map(fp => `<circle cx="${fp.x.toFixed(1)}" cy="${fp.y.toFixed(1)}" r="4.8" fill="${fp.fill}" stroke="rgba(10,13,20,0.85)" stroke-width="1.2" style="cursor:pointer" onclick="toggleFlagNews('${esc(fp.id)}')"/>`).join("")}
+  </svg>`;
+}
+
+/* ====== Vistas principales ====== */
+function getCurrentSearchAsset() {
+  const q = state.searchQuery.trim().toLowerCase();
+  if (q) {
+    const match = state.assets.find(a =>
+      String(a.ticker || "").toLowerCase().includes(q) ||
+      String(a.name || "").toLowerCase().includes(q)
+    );
+    if (match) return match;
+  }
+  return state.assets.find(a => a.ticker === state.searchTicker) || state.assets[0] || null;
+}
+
+function renderNav() {
+  const navTop = document.getElementById("nav-top");
+  const navLeft = document.getElementById("nav-left");
+  const navTitle = document.getElementById("nav-inline-title");
+  const navRight = document.getElementById("nav-right");
+
+  if (state.tab === "watchlist" && state.detailTicker) {
+    navTop.classList.add("inline-only");
+    navLeft.innerHTML = `<button class="nav-back-btn" onclick="closeAssetDetail()">${SF.chevLeft}<span>Watchlist</span></button>`;
+    navTitle.textContent = state.detailTicker;
+    navRight.innerHTML = "";
+    return;
+  }
+
+  navTop.classList.remove("inline-only");
+  navLeft.innerHTML = "";
+  if (state.tab === "watchlist") {
+    navTitle.textContent = "Watchlist";
+    navRight.innerHTML = renderVersionBadge();
+  } else if (state.tab === "heatmap") {
+    navTitle.textContent = "Mapa de Calor";
+    navRight.innerHTML = "";
+  } else if (state.tab === "search") {
+    navTitle.textContent = "Búsqueda y Análisis";
+    navRight.innerHTML = "";
+  } else {
+    navTitle.textContent = "Seguimiento";
+    navRight.innerHTML = `<button class="nav-toolbar-btn" onclick="openLookbackSheet()">${SF.sliders}<span>Ventanas</span></button>`;
+  }
+}
+
+function renderWatchlistTab() {
+  if (state.detailTicker) {
+    return renderAssetDetailView(state.detailTicker);
+  }
+  const downed = state.sources.filter(s => !s.active).length;
+  const filtered = state.assets.filter(a => (a.category_slug || "tecnologia_ia") === state.selectedCategory);
+
+  return `<div class="large-title-wrap"><h1 class="large-title">Watchlist</h1></div>
+  <div class="page-pad">
+    <div class="status-row" onclick="refreshAll(false)" style="cursor:pointer;">
+      <span class="live-dot"></span>
+      <span>${esc(state.lastSyncText)}</span>
+      ${downed > 0 ? `<span class="downed-pill">${downed} fuente(s) expulsadas</span>` : ""}
+    </div>
+
+    <div class="hscroll">
+      ${state.categories.map(cat => {
+        const isSel = state.selectedCategory === cat.slug;
+        return `<button class="cat-chip ${isSel ? "active" : ""} ${!cat.active ? "locked" : ""}" onclick="selectCategory('${esc(cat.slug)}')">
+          <span>${esc(cat.name)}</span>
+          ${!cat.active ? SF.lock : ""}
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="asset-list">
+      ${filtered.length ? filtered.map(a => {
+        const chg = Number(a.change_pct_1d ?? 0);
+        const pos = chg >= 0;
+        return `<button class="asset-card" onclick="openAssetDetail('${esc(a.ticker)}')">
+          <div class="asset-left">
+            <div class="asset-top-row">
+              <span class="asset-rank">#${a.rank ?? 0}</span>
+              <span class="asset-ticker">${esc(a.ticker)}</span>
+              ${renderTrafficBadge(a.traffic_light || "yellow", false)}
+            </div>
+            <div class="asset-name">${esc(a.name)}</div>
+            <div class="asset-atr">ATR 14d: ${fmtNum(a.atr_pct_14d ?? 0, 2)}% · ${esc(a.local_currency || "USD")}</div>
           </div>
-          <div class="row" style="margin-top:8px;">
-            ${n.source_url ? `<a class="source-link" style="margin:0;" href="${esc(n.source_url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>` : "<span></span>"}
-            <button class="icon-btn" onclick="openNewsTrace('${esc(n.id)}')">${SVG_INFO}</button>
+          <div class="asset-right">
+            <div class="asset-price">${a.last_price != null ? "$" + fmtNum(a.last_price, 2) : "—"}</div>
+            <div class="chg-pill ${pos ? "pos" : "neg"}">${fmtSigned(chg, 2)}%</div>
+          </div>
+          <span class="sec" style="display:inline-flex;">${SF.chevRight}</span>
+        </button>`;
+      }).join("") : `<div class="empty-card"><div class="spinner"></div><div style="font-size:12px;">Sincronizando watchlist desde Supabase...</div></div>`}
+    </div>
+  </div>`;
+}
+
+function renderAssetDetailView(ticker) {
+  const asset = state.assets.find(a => a.ticker === ticker);
+  if (!asset) {
+    state.detailTicker = null;
+    return renderWatchlistTab();
+  }
+  const candles = state.candlesCache[`${asset.ticker}_1d`] || [];
+  const chg = Number(asset.change_pct_1d ?? 0);
+  const pos = chg >= 0;
+
+  const assetNews = state.news.filter(n => n.ticker === asset.ticker);
+  const macroNews = state.news.filter(n => n.scope === "macro" || !n.ticker).slice(0, 12);
+  const sups = new Set((asset.suppliers || []).map(x => x.toUpperCase()));
+  const supplyNews = state.news.filter(n => n.scope === "supply_chain" || sups.has(String(n.ticker || "").toUpperCase()));
+  const comps = new Set((asset.competitors || []).map(x => x.toUpperCase()));
+  const compNews = state.news.filter(n => comps.has(String(n.ticker || "").toUpperCase()));
+
+  const renderGroup = (stateKey, title, items) => {
+    const isOpen = Boolean(state[stateKey]);
+    return `<div class="disc-box ${isOpen ? "open" : ""}">
+      <button class="disc-head" onclick="toggleDetailGroup('${stateKey}')">
+        <span>${esc(title)}</span>
+        <span class="disc-chev">${SF.chevRight}</span>
+      </button>
+      <div class="disc-body">
+        ${items.length
+          ? items.slice(0, 10).map(n => renderNewsCard(n, stateKey)).join("")
+          : `<div class="sec" style="font-size:12px;padding-top:4px;">Sin noticias recientes en este bloque.</div>`}
+      </div>
+    </div>`;
+  };
+
+  return `<div class="page-pad" style="padding-top:12px;">
+    <div class="card-16 col-gap10">
+      <div class="row-between" style="align-items:flex-start;">
+        <div class="col-gap4" style="gap:2px;">
+          <div style="font-size:20px;font-weight:700;color:#fff;">${esc(asset.name)}</div>
+          <div class="sec" style="font-size:11px;">Divisa base USD · Local ${esc(asset.local_currency || "USD")} · Cartera MXN</div>
+        </div>
+        ${renderTrafficBadge(asset.traffic_light || "yellow", true)}
+      </div>
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <span class="rounded num" style="font-size:30px;font-weight:700;color:#fff;">$${fmtNum(asset.last_price ?? 0, 2)}</span>
+        <span class="num" style="font-size:15px;font-weight:700;color:${pos ? "var(--green)" : "var(--red)"};">${fmtSigned(chg, 2)}% hoy</span>
+        <span style="flex:1"></span>
+        <span class="c-cyan num" style="font-size:12px;font-weight:700;">ATR ${fmtNum(asset.atr_pct_14d ?? 0, 2)}%</span>
+      </div>
+      ${renderMiniAreaChart(candles, pos)}
+    </div>
+
+    ${renderGroup("openMicro", `Micro (${asset.ticker}) · ${assetNews.length}`, assetNews)}
+    ${renderGroup("openMacro", `Macro / Mercado · ${macroNews.length}`, macroNews)}
+    ${renderGroup("openSupply", `Cadena de Suministro (${(asset.suppliers || []).join(", ")})`, supplyNews)}
+    ${renderGroup("openComp", `Competencia (${(asset.competitors || []).join(", ")})`, compNews)}
+  </div>`;
+}
+
+function renderHeatmapTab() {
+  const sliderPct = Math.round(((state.hmSlider - 0.1) / 0.9) * 100);
+  const matching = state.hmSelectedTicker
+    ? state.reactions.filter(r => r.falling_ticker === state.hmSelectedTicker || r.rising_ticker === state.hmSelectedTicker)
+    : state.reactions;
+  const listToShow = matching.length ? matching : state.reactions;
+
+  return `<div class="large-title-wrap"><h1 class="large-title">Mapa de Calor</h1></div>
+  <div class="page-pad">
+    <div class="hscroll gap6">
+      ${HEATMAP_WINDOWS.map(w => `<button class="hm-win-btn ${state.hmWindow === w ? "active" : ""}" onclick="selectHmWindow('${w}')">${w}</button>`).join("")}
+    </div>
+
+    <div class="card-12 col-gap4">
+      <div class="row-between">
+        <span class="c-cyan" style="font-size:11px;font-weight:700;">TIMELINE DEL FLUJO (${esc(state.hmWindow)})</span>
+        <span id="hm-slider-lbl" class="sec" style="font-size:11px;font-weight:700;">${state.hmSlider >= 0.99 ? "AHORA (EN VIVO)" : Math.round(state.hmSlider * 100) + "% del historial"}</span>
+      </div>
+      <input type="range" class="ios-slider" min="0.1" max="1.0" step="0.01" value="${state.hmSlider}" style="--val:${sliderPct}%;" oninput="onHmSliderInput(this)" onchange="onHmSliderCommit(this)" />
+    </div>
+
+    <div class="hm-grid">
+      ${state.assets.map(a => {
+        const chg = state.heatmapChanges[a.ticker] ?? Number(a.change_pct_1d ?? 0);
+        const intensity = Math.min(0.85, Math.max(0.22, Math.abs(chg) / 4.5));
+        const bg = chg >= 0 ? `rgba(33, 212, 140, ${intensity.toFixed(2)})` : `rgba(245, 74, 107, ${intensity.toFixed(2)})`;
+        const isSel = state.hmSelectedTicker === a.ticker;
+        return `<button class="hm-tile ${isSel ? "selected" : ""}" style="background:${bg};" onclick="selectHmTicker('${esc(a.ticker)}')">
+          <span class="hm-t-tk">${esc(a.ticker)}</span>
+          <span class="hm-t-chg">${fmtSigned(chg, 2)}%</span>
+          <span class="hm-t-px">$${fmtNum(a.last_price ?? 0, 1)}</span>
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="c-cyan" style="font-size:12px;font-weight:700;padding-top:4px;">ACCIÓN → REACCIÓN (ROTACIÓN DE CAPITAL)</div>
+    ${listToShow.length ? listToShow.map(rc => {
+      const trId = registerTrace({
+        title: `${rc.falling_ticker || "?"} → ${rc.rising_ticker || "?"}`,
+        trafficLight: rc.correlation_broken ? "yellow" : "green",
+        sourceName: "Cross-Referencing Motor",
+        sourceUrl: null,
+        bias: null,
+        trace: rc.traceability,
+        extraNote: null,
+      });
+      return `<div class="card col-gap10">
+        <div class="row-between">
+          ${rc.correlation_broken
+            ? `<span class="row-gap c-yellow" style="font-size:11px;font-weight:700;">${SF.warn}<span>CORRELACIÓN HISTÓRICA ROTA</span></span>`
+            : `<span class="sec" style="font-size:11px;font-weight:700;">FLUJO DETECTADO</span>`}
+          <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
+        </div>
+        <div class="ar-pair">
+          <div class="ar-box down">
+            <span class="c-red" style="font-size:11px;font-weight:700;">BAJÓ</span>
+            <span style="font-size:20px;font-weight:700;color:#fff;">${esc(rc.falling_ticker || "—")}</span>
+            <span class="c-red num" style="font-size:12px;font-weight:700;">${fmtSigned(rc.falling_pct ?? 0, 2)}%</span>
+          </div>
+          <span class="c-cyan" style="display:inline-flex;flex-shrink:0;">${SF.arrowRightCircle}</span>
+          <div class="ar-box up">
+            <span class="c-green" style="font-size:11px;font-weight:700;">SUBIÓ EN REACCIÓN</span>
+            <span style="font-size:20px;font-weight:700;color:#fff;">${esc(rc.rising_ticker || "—")}</span>
+            <span class="c-green num" style="font-size:12px;font-weight:700;">${fmtSigned(rc.rising_pct ?? 0, 2)}%</span>
           </div>
         </div>
-      `;
-    }).join("")}
-  `);
+        ${renderDualLanguage(rc.explanation_tech, rc.explanation_plain_es, [], `ar_${rc.id}`)}
+        ${rc.cross_category_slug && rc.cross_category_slug !== "tecnologia_ia"
+          ? `<button class="row-gap c-cyan" style="font-size:12px;font-weight:700;" onclick="showToast('Sector cruzado: ${esc(rc.cross_category_slug)} (se habilita tras validar Piloto Tech)')">${SF.link}<span>Ver sector relacionado: ${esc(rc.cross_category_slug)}</span></button>`
+          : ""}
+      </div>`;
+    }).join("") : `<div class="sec" style="font-size:12px;">Aún calculando pares de rotación de capital...</div>`}
+  </div>`;
 }
 
-function openLookbackModal() {
-  openModal(`
-    <div class="row" style="margin-bottom:12px;"><strong style="font-size:17px;">Ventanas de Historial</strong><button class="btn btn-ghost" onclick="closeModal()">Cerrar</button></div>
-    ${LOOKBACK_SPECS.map((sp) => {
-      const cur = STATE.lookback[sp.engine] || sp.rec;
-      return `
-        <div class="card">
-          <div class="row" style="margin-bottom:8px;"><strong>${sp.label}</strong><span class="badge b-orange">${SVG_STAR} Óptima: ${sp.rec}</span></div>
-          <div class="row" style="gap:6px;">
-            ${sp.choices.map(([k, lbl]) => {
-              const isSel = cur === k, isRec = k === sp.rec;
-              return `<button class="btn ${isSel?"btn-cyan":(isRec?"btn-orange":"btn-ghost")}" style="flex:1;${isRec&&!isSel?"background:rgba(255,159,10,0.18);color:var(--orange);":""}" onclick="STATE.lookback['${sp.engine}']='${k}';localStorage.setItem('pt_lookback_v1',JSON.stringify(STATE.lookback));openLookbackModal();">${isRec?"* ":""}${lbl}</button>`;
+function renderSearchTab() {
+  const asset = getCurrentSearchAsset();
+  const assetPreds = asset ? state.predictions.filter(p => p.ticker === asset.ticker) : [];
+  const macroPred = assetPreds
+    .filter(p => p.status === "active" && String(p.engine_type || "").startsWith("macro_"))
+    .sort((a, b) => (b.confidence_pct || 0) - (a.confidence_pct || 0))[0] || assetPreds[0] || null;
+  const candles = asset ? (state.candlesCache[`${asset.ticker}_1d`] || []) : [];
+  const assetNews = asset ? state.news.filter(n => n.ticker === asset.ticker) : [];
+  const selFlag = assetNews.find(n => n.id === state.selectedFlagNewsId) || null;
+
+  let predHtml = "";
+  if (asset && macroPred) {
+    const trId = registerTrace({
+      title: `Predicción ${macroPred.ticker} (${engineBadgeTitle(macroPred.engine_type)})`,
+      trafficLight: macroPred.uncertainty_flag ? "yellow" : "green",
+      sourceName: "Motor Cross-Referencing",
+      sourceUrl: null,
+      bias: null,
+      trace: macroPred.traceability,
+      extraNote: macroPred.uncertainty_reason,
+    });
+    predHtml = renderPredictionSummaryCard(macroPred, trId);
+  } else if (asset) {
+    predHtml = `<div class="sec" style="font-size:12px;">Sin predicción activa aún para ${esc(asset.ticker)}. El motor evalúa cada 3 min.</div>`;
+  }
+
+  return `<div class="large-title-wrap"><h1 class="large-title">Búsqueda y Análisis</h1></div>
+  <div class="page-pad">
+    <div class="search-bar">
+      <span class="sec" style="display:inline-flex;">${SF.search}</span>
+      <input id="search-input" type="search" value="${esc(state.searchQuery)}" placeholder="Buscar ticker o empresa (ej. SPCX, NVDA)..." oninput="onSearchInput(this.value)" />
+    </div>
+
+    <div class="hscroll gap6">
+      ${state.assets.map(a => `<button class="tk-chip ${asset && asset.ticker === a.ticker ? "active" : ""}" onclick="selectSearchTicker('${esc(a.ticker)}')">${esc(a.ticker)}</button>`).join("")}
+    </div>
+
+    ${asset ? `
+      <div class="card-16 col-gap10">
+        <div class="row-between" style="align-items:flex-start;">
+          <div class="col-gap4" style="gap:2px;">
+            <div style="font-size:20px;font-weight:700;color:#fff;">${esc(asset.name)} (${esc(asset.ticker)})</div>
+            <div class="num" style="font-size:12px;font-weight:700;color:${(asset.change_pct_1d ?? 0) >= 0 ? "var(--green)" : "var(--red)"};">$${fmtNum(asset.last_price ?? 0, 2)} (${fmtSigned(asset.change_pct_1d ?? 0, 2)}%) · ATR ${fmtNum(asset.atr_pct_14d ?? 0, 2)}%</div>
+          </div>
+          ${renderTrafficBadge(asset.traffic_light || "yellow", true)}
+        </div>
+        ${predHtml}
+      </div>
+
+      <div class="card-16 col-gap10">
+        <div class="row-between">
+          <span class="c-cyan" style="font-size:11px;font-weight:700;">GRÁFICA HISTÓRICA + BANDERAS DE NOTICIAS</span>
+          <span class="sec" style="font-size:11px;">${candles.length} velas</span>
+        </div>
+        ${renderHistoryFlagChart(candles, assetNews)}
+        ${assetNews.length ? `
+          <div class="sec" style="font-size:11px;">Toca una bandera para ver la causa exacta:</div>
+          <div class="hscroll">
+            ${assetNews.slice(0, 8).map(n => {
+              const lc = n.traffic_light === "green" ? "var(--green)" : (n.traffic_light === "red" ? "var(--red)" : "var(--yellow)");
+              const active = state.selectedFlagNewsId === n.id;
+              return `<button class="flag-chip ${active ? "active" : ""}" onclick="toggleFlagNews('${esc(n.id)}')">
+                <span style="color:${lc};display:inline-flex;">${SF.flag}</span>
+                <span>${esc(shortLocal(n.published_at))}</span>
+              </button>`;
             }).join("")}
           </div>
-        </div>
-      `;
-    }).join("")}
-    <button class="btn btn-green" style="width:100%;padding:11px;" onclick="STATE.lookback={...LOOKBACK_DEFAULTS};localStorage.setItem('pt_lookback_v1',JSON.stringify(STATE.lookback));closeModal();toast('Ventanas óptimas guardadas');render();">Usar todas las óptimas recomendadas</button>
-  `);
-}
+          ${selFlag ? renderNewsCard(selFlag, "flag") : ""}
+        ` : ""}
+      </div>
 
-function openNewsTrace(id) { const n = STATE.news.find((x)=>x.id===id); if (n) openTraceModal(n.title_original, n.traffic_light, n.traceability, { bias:n.editorial_bias, sourceUrl:n.source_url }); }
-function openPredTrace(id) { const p = STATE.predictions.find((x)=>x.id===id); if (!p) return; const tl = (p.confidence_pct||0)>=80?"green":((p.confidence_pct||0)>=65?"yellow":"red"); openTraceModal(`${p.ticker} · ${engineBadge(p.engine_type)}`, tl, p.traceability, {}); }
-async function toggleWatch(id) {
-  const p = STATE.predictions.find((x)=>x.id===id); if (!p) return;
-  const next = !p.in_watchlist; p.in_watchlist = next; render();
-  try { await sbPatch(`predictions?id=eq.${encodeURIComponent(id)}`, { in_watchlist: next }); toast(next?"Guardada en Seguimiento":"Quitada de Seguimiento"); }
-  catch { p.in_watchlist = !next; render(); toast("Error al sincronizar"); }
-}
-function shareWhatsApp(id) {
-  const p = STATE.predictions.find((x)=>x.id===id); if (!p) return;
-  const dir = p.direction==="up"?"SUBE":(p.direction==="down"?"BAJA":"LATERAL");
-  window.open(`https://wa.me/?text=${encodeURIComponent(`Proyecto Trading | ${p.ticker} (${engineBadge(p.engine_type)}): ${dir} ${Number(p.confidence_pct||0).toFixed(1)}% (${p.pattern_reps||0} reps). ${p.summary_plain_es||""}`)}`, "_blank");
-}
-
-function renderPredCard(p) {
-  const isUp = p.direction==="up", isDown = p.direction==="down";
-  const dirCls = isUp?"b-green":(isDown?"b-red":"b-yellow");
-  const tr = p.traceability || {}, relNews = Array.isArray(tr.related_news)?tr.related_news:[], winComp = Array.isArray(tr.window_comparison)?tr.window_comparison:[];
-  const expOpen = !!STATE.expandedSources[p.id], conf = Number(p.confidence_pct||0);
-  const confCol = conf>=85?"var(--cyan)":(conf>=80?"var(--green)":"var(--yellow)");
-  return `
-    <div class="card">
-      <div class="row">
-        <div class="row-wrap"><span class="ticker">${esc(p.ticker)}</span><span class="badge b-cyan">${esc(engineBadge(p.engine_type))}</span></div>
-        <div class="row-wrap"><span class="sub">${p.status==="active"?"Vence: "+esc(countdown(p.expires_at)):esc(shortDate(p.expires_at))}</span><button class="icon-btn" onclick="openPredTrace('${esc(p.id)}')">${SVG_INFO}</button></div>
-      </div>
-      <div class="row" style="margin-top:9px;">
-        <div class="row-wrap"><span class="badge ${dirCls}" style="font-size:12px;">${isUp?"SUBE":(isDown?"BAJA":"LATERAL")}</span>${p.target_low!=null&&p.target_high!=null?`<span class="mono" style="font-size:12px;font-weight:700;">$${Number(p.target_low).toFixed(2)} – $${Number(p.target_high).toFixed(2)}</span>`:""}</div>
-        <span class="mono" style="font-size:12px;font-weight:800;color:${confCol};">${conf.toFixed(1)}% (${p.pattern_reps||0} reps)</span>
-      </div>
-      ${tr.lookback_label?`<div class="sub" style="margin-top:6px;">Ventana: <strong style="color:#fff;">${esc(tr.lookback_label)}</strong>${tr.bars_scanned?` · ${tr.bars_scanned} velas`:""}</div>`:""}
-      ${winComp.length?`<div class="win-grid">${winComp.map((w)=>`<div class="win-cell ${w.is_selected?"sel":""}"><div style="font-weight:800;color:var(--cyan);">${esc(w.tier)} (${esc(w.label)})</div><div class="mono">${w.pct!=null?Number(w.pct).toFixed(1)+"%":"—"} · ${w.reps||0}r</div></div>`).join("")}</div>`:""}
-      <div class="dual-box">
-        ${p.summary_tech?`<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(p.summary_tech)}</div>`:""}
-        ${p.summary_plain_es?`<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(p.summary_plain_es)}</div>`:""}
-      </div>
-      ${relNews.length?`
-        <button class="sources-toggle" onclick="STATE.expandedSources['${esc(p.id)}']=!STATE.expandedSources['${esc(p.id)}'];render();">
-          <span>Fuentes de respaldo (${relNews.length}) · Resumen y enlaces</span><span>${expOpen?"−":"+"}</span>
+      <div class="disc-box ${state.showDeepDive ? "open" : ""}">
+        <button class="disc-head small" onclick="toggleDeepDive()">
+          <span>Ver desglose profundo (Cadena de suministro, divisas y cuentas)</span>
+          <span class="disc-chev">${SF.chevRight}</span>
         </button>
-        ${expOpen?relNews.map((n)=>`<div class="source-item"><div class="row"><span class="badge b-cyan">${esc(n.source||"Fuente")}</span><span class="sub">${esc(shortDate(n.published_at))}</span></div><div style="font-size:12.5px;font-weight:700;margin-top:4px;">${esc(n.title)}</div><div style="font-size:12px;color:rgba(255,255,255,0.85);margin-top:3px;">${esc(n.summary)}</div>${n.url?`<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">${SVG_EXT} Abrir fuente original</a>`:""}</div>`).join(""):""}
-      `:""}
-      <div class="row" style="margin-top:10px;">
-        <button class="btn ${p.in_watchlist?"btn-green":"btn-ghost"}" onclick="toggleWatch('${esc(p.id)}')">${SVG_BOOK} ${p.in_watchlist?"Guardada":"Guardar"}</button>
-        <button class="btn btn-cyan" onclick="shareWhatsApp('${esc(p.id)}')">WhatsApp</button>
-      </div>
-    </div>
-  `;
-}
-
-function renderWatchlist() {
-  const cats = STATE.categories.length ? STATE.categories : [{ slug:"tecnologia_ia", name:"Tecnología e IA", active:true }];
-  const list = STATE.assets.filter((a) => !STATE.cat || a.category_slug === STATE.cat);
-  const syncTxt = STATE.lastSync ? "Sincronizado " + STATE.lastSync.toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit",second:"2-digit"}) : "Conectando...";
-  return `
-    <div class="sync-bar"><span class="row-wrap"><span class="dot" style="color:var(--green);"></span>${esc(syncTxt)}</span><span>${list.length} activos</span></div>
-    <div class="chips">${cats.map((c)=>`<button class="chip ${STATE.cat===c.slug?"active":""}" onclick="if(${!!c.active}){STATE.cat='${esc(c.slug)}';render();}else{toast('${esc(c.name)}: se activa tras validar Piloto Tech');}">${esc(c.name)}${c.active?"":" "+SVG_LOCK}</button>`).join("")}</div>
-    ${list.map((a)=>{
-      const chg = Number(a.change_pct_1d||0), col = chg>=0?"var(--green)":"var(--red)";
-      return `<div class="card asset-row" onclick="openAssetModal('${esc(a.ticker)}')">
-        <div>
-          <div class="row-wrap"><span class="sub mono" style="color:var(--cyan);font-weight:700;">#${a.rank||0}</span><span class="ticker">${esc(a.ticker)}</span>${lightBadge(a.traffic_light,false)}</div>
-          <div class="sub">${esc(a.name)}</div>
-          <div class="sub mono">ATR 14d: ${Number(a.atr_pct_14d||0).toFixed(2)}% · ${esc(a.local_currency||"USD")}</div>
+        <div class="disc-body" style="gap:8px;font-size:12px;">
+          <div>Proveedores clave: ${esc((asset.suppliers || []).join(", ") || "—")}</div>
+          <div>Competidores directos: ${esc((asset.competitors || []).join(", ") || "—")}</div>
+          <div class="sec">Regla de divisas: USD (base) · ${esc(asset.local_currency || "USD")} (local) · MXN (cartera)</div>
+          <div class="c-cyan">Cuenta oficial X: @${esc(asset.x_handle || "—")}</div>
         </div>
-        <div style="text-align:right;"><div class="mono" style="font-size:17px;font-weight:800;">$${Number(a.last_price||0).toFixed(2)}</div><div class="mono" style="font-size:12.5px;font-weight:800;color:${col};">${chg>=0?"+":""}${chg.toFixed(2)}%</div></div>
-      </div>`;
-    }).join("")}
-  `;
+      </div>
+    ` : ""}
+  </div>`;
 }
 
-function renderHeatmap() {
-  const nShow = Math.max(2, Math.ceil(STATE.assets.length * STATE.heatSlider));
-  const tiles = STATE.assets.slice(0, nShow).map((a) => {
-    const chg = Number(a.change_pct_1d||0);
-    const alpha = Math.min(0.45, Math.max(0.14, Math.abs(chg)/7));
-    const bg = chg>=0 ? `rgba(33,212,140,${alpha})` : `rgba(245,74,107,${alpha})`;
-    return `<div class="heat-tile" style="background:${bg};" onclick="STATE.selectedTicker='${esc(a.ticker)}';setTab('search');"><div class="row"><span class="ticker">${esc(a.ticker)}</span><span class="mono" style="font-size:12px;">$${Number(a.last_price||0).toFixed(2)}</span></div><div class="sub" style="color:rgba(255,255,255,0.82);">${esc(a.name)}</div><div class="mono" style="font-size:18px;font-weight:800;color:${chg>=0?"var(--green)":"var(--red)"};">${chg>=0?"+":""}${chg.toFixed(2)}%</div></div>`;
-  }).join("");
-  return `
-    <div class="card">
-      <div class="chips" style="padding-bottom:4px;">${["5m","15m","1h","4h","1d","1w","1m","1y"].map((tf)=>`<button class="chip ${STATE.heatTf===tf?"active":""}" onclick="STATE.heatTf='${tf}';render();">${tf.toUpperCase()}</button>`).join("")}</div>
-      <div class="slider-wrap"><span class="sub">Profundidad:</span><input type="range" min="0.25" max="1" step="0.05" value="${STATE.heatSlider}" oninput="STATE.heatSlider=parseFloat(this.value);render();"/><span class="mono sub">${Math.round(STATE.heatSlider*100)}%</span></div>
-    </div>
-    <div class="heat-grid">${tiles}</div>
-    <div class="sub" style="font-weight:800;color:var(--cyan);margin:14px 0 8px;">ACCIÓN – REACCIÓN (${STATE.reactions.length})</div>
-    ${STATE.reactions.map((r)=>`<div class="card"><div class="row"><span class="badge b-red">${esc(r.falling_ticker)} ${Number(r.falling_pct||0).toFixed(2)}%</span><span style="font-weight:800;color:var(--cyan);">⇄</span><span class="badge b-green">${esc(r.rising_ticker)} +${Number(r.rising_pct||0).toFixed(2)}%</span></div>${r.correlation_broken?`<div class="badge b-orange" style="margin-top:6px;">Correlación rota</div>`:""}<div class="dual-box">${r.explanation_tech?`<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(r.explanation_tech)}</div>`:""}${r.explanation_plain_es?`<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(r.explanation_plain_es)}</div>`:""}</div></div>`).join("")}
-  `;
-}
+function renderSeguimientoTab() {
+  const clean = state.predictions.filter(p => p.status !== "invalidated");
+  const evaluated = state.predictions.filter(p => p.status === "hit" || p.status === "miss");
+  const hits = evaluated.filter(p => p.status === "hit").length;
+  const accuracyPct = evaluated.length ? (hits / evaluated.length) * 100.0 : 0;
 
-function renderSearch() {
-  const q = STATE.searchQuery.trim().toLowerCase();
-  const filtered = STATE.assets.filter((a) => !q || a.ticker.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
-  const cur = STATE.assets.find((a) => a.ticker === STATE.selectedTicker) || filtered[0];
-  if (cur && !q) STATE.selectedTicker = cur.ticker;
-  const preds = STATE.predictions.filter((p) => p.ticker === STATE.selectedTicker && p.status === "active");
-  return `
-    <input class="search-input" placeholder="Buscar ticker o empresa (NVDA, AMD, TSLA...)" value="${esc(STATE.searchQuery)}" oninput="STATE.searchQuery=this.value;render();" />
-    <div class="chips">${filtered.map((a)=>`<button class="chip ${STATE.selectedTicker===a.ticker?"active":""}" onclick="STATE.selectedTicker='${esc(a.ticker)}';render();loadCandles('${esc(a.ticker)}',STATE.chartTf);">${esc(a.ticker)}</button>`).join("")}</div>
-    ${cur?`<div class="card"><div class="row" style="margin-bottom:8px;"><div><div class="ticker">${esc(cur.ticker)} · ${esc(cur.name)}</div><div class="sub">ATR 14d: ${Number(cur.atr_pct_14d||0).toFixed(2)}%</div></div><div class="mono" style="font-size:18px;font-weight:800;">$${Number(cur.last_price||0).toFixed(2)}</div></div><div class="chips">${["5m","1h","1d"].map((tf)=>`<button class="chip ${STATE.chartTf===tf?"active":""}" onclick="STATE.chartTf='${tf}';render();loadCandles('${esc(cur.ticker)}','${tf}');">${tf.toUpperCase()}</button>`).join("")}</div><canvas id="priceChart" class="chart"></canvas></div>`:""}
-    <div class="sub" style="font-weight:800;color:var(--cyan);margin:10px 0 8px;">PREDICCIONES ACTIVAS · ${esc(STATE.selectedTicker)} (${preds.length})</div>
-    ${preds.length ? preds.map(renderPredCard).join("") : `<div class="card sub">Sin predicciones activas para ${esc(STATE.selectedTicker)}.</div>`}
-  `;
-}
+  const speedStats = ENGINE_FILTERS.filter(f => f.id !== "all").map(f => {
+    const sub = evaluated.filter(p => p.engine_type === f.id);
+    if (!sub.length) return null;
+    const h = sub.filter(p => p.status === "hit").length;
+    return { id: f.id, label: f.label, hits: h, total: sub.length, pct: (h / sub.length) * 100.0 };
+  }).filter(Boolean).sort((a, b) => (b.pct !== a.pct ? b.pct - a.pct : b.total - a.total));
 
-function drawChart() {
-  const cv = document.getElementById("priceChart"); if (!cv) return;
-  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 340, h = cv.clientHeight || 220;
-  cv.width = w * dpr; cv.height = h * dpr;
-  const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
-  const candles = STATE.candlesByTicker[`${STATE.selectedTicker}_${STATE.chartTf}`] || [];
-  if (candles.length < 2) { ctx.fillStyle = "#8f98a8"; ctx.font = "12px -apple-system,sans-serif"; ctx.fillText("Cargando velas desde Supabase...", 14, h/2); return; }
-  const closes = candles.map((c) => Number(c.close||0));
-  const minP = Math.min(...closes), maxP = Math.max(...closes), span = Math.max(0.0001, maxP - minP);
-  const padL = 8, padR = 54, padT = 14, padB = 20, pw = w - padL - padR, ph = h - padT - padB;
-  ctx.strokeStyle = "rgba(255,255,255,0.06)";
-  for (let i = 0; i <= 3; i++) {
-    const y = padT + (ph*i)/3; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w-padR, y); ctx.stroke();
-    ctx.fillStyle = "#8f98a8"; ctx.font = "10px ui-monospace,monospace"; ctx.fillText("$" + (maxP - (span*i)/3).toFixed(2), w-padR+5, y+3);
-  }
-  ctx.strokeStyle = "#3dbdf9"; ctx.lineWidth = 2; ctx.beginPath();
-  candles.forEach((c, i) => { const x = padL + (pw*i)/(candles.length-1); const y = padT + ph - ((Number(c.close||0)-minP)/span)*ph; if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
-  ctx.stroke();
-  const t0 = new Date(candles[0].ts_utc).getTime(), t1 = new Date(candles[candles.length-1].ts_utc).getTime();
-  STATE.news.filter((n)=>n.ticker===STATE.selectedTicker).slice(0,12).forEach((n)=>{
-    const nt = new Date(n.published_at).getTime(); if (isNaN(nt)||nt<t0||nt>t1) return;
-    let bi = 0, bd = Infinity; candles.forEach((c,i)=>{ const df=Math.abs(new Date(c.ts_utc).getTime()-nt); if(df<bd){bd=df;bi=i;} });
-    const x = padL + (pw*bi)/(candles.length-1), y = padT + ph - ((Number(candles[bi].close||0)-minP)/span)*ph;
-    ctx.fillStyle = n.traffic_light==="green"?"#21d48c":(n.traffic_light==="red"?"#f54a6b":"#fabf2e");
-    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI*2); ctx.fill();
+  const modeFiltered = state.filterMode === 0
+    ? clean.filter(p => p.in_watchlist)
+    : (state.filterMode === 2 ? evaluated : clean);
+
+  const visible = (state.selectedSpeed === "all"
+    ? modeFiltered
+    : modeFiltered.filter(p => p.engine_type === state.selectedSpeed)
+  ).slice().sort((a, b) => {
+    if (a.status !== b.status) return a.status === "active" ? -1 : 1;
+    return (b.confidence_pct || 0) - (a.confidence_pct || 0);
   });
-}
 
-function renderMatrix() {
-  const reps = [40, 20, 10, 5], accs = [60, 70, 80, 85, 90, 95];
-  const sample = STATE.predictions.find((p) => Array.isArray(p.calibration_matrix) && p.calibration_matrix.length);
-  const cells = sample ? sample.calibration_matrix : [];
-  const hitSet = new Set(cells.filter((c) => c.matched).map((c) => `${c.min_reps}_${c.min_accuracy}`));
-  return `
-    <div class="card">
-      <div class="row"><strong>Matriz de Calibración</strong><span class="sub">Base 80% · Escala 60%–95%</span></div>
-      <div class="matrix-grid">
-        <div class="sub" style="font-size:9px;">Reps</div>
-        ${accs.map((a)=>`<div class="sub" style="text-align:center;font-size:9px;color:${a===80?"var(--green)":(a>80?"var(--cyan)":"var(--muted)")};">${a}%</div>`).join("")}
-        ${reps.map((r)=>`<div class="sub" style="font-size:10px;font-weight:700;color:${r===20?"var(--green)":"var(--muted)"};">${r}</div>`+accs.map((a)=>`<div class="m-cell ${hitSet.has(`${r}_${a}`)?(a>=85?"b-cyan":"m-hit"):"m-miss"}">${hitSet.has(`${r}_${a}`)?"OK":"·"}</div>`).join("")).join("")}
+  const best = speedStats[0] || null;
+  let emptyMsg = "Sin predicciones activas todavía.";
+  if (state.selectedSpeed !== "all") {
+    emptyMsg = `Sin señales de ${engineShortLabel(state.selectedSpeed)} en esta vista todavía. Las velas intradía (5m–4h) se disparan en vivo cuando abre la bolsa (lunes 8:30 AM).`;
+  } else if (state.filterMode === 0) {
+    emptyMsg = "Aún no guardan predicciones en espejo. Entra a 'Todas' y toca 'Guardar en seguimiento'.";
+  } else if (state.filterMode === 2) {
+    emptyMsg = "El historial está en 0 porque todavía no vence ninguna predicción con mercado abierto.";
+  }
+
+  return `<div class="large-title-wrap"><h1 class="large-title">Seguimiento</h1></div>
+  <div class="page-pad tight">
+    <div class="stat-grid">
+      <div class="stat-box">
+        <span class="stat-t">PRECISIÓN</span>
+        <span class="stat-v" style="color:${accuracyPct >= 80 ? "var(--green)" : "var(--cyan)"};">${evaluated.length ? Math.round(accuracyPct) + "%" : "—"}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-t">ACIERTOS</span>
+        <span class="stat-v c-green">${hits}/${evaluated.length}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-t">EN ESPEJO</span>
+        <span class="stat-v c-yellow">${clean.filter(p => p.in_watchlist).length}</span>
       </div>
     </div>
-  `;
-}
 
-function renderTracking() {
-  const active = STATE.predictions.filter((p) => p.status === "active");
-  const closed = STATE.predictions.filter((p) => p.status === "hit" || p.status === "miss");
-  const hits = closed.filter((p) => p.status === "hit").length;
-  const acc = closed.length ? ((hits/closed.length)*100).toFixed(0)+"%" : "—";
-  let list = active;
-  if (STATE.trackFilter==="watch") list = active.filter((p)=>p.in_watchlist);
-  else if (STATE.trackFilter==="candles") list = active.filter((p)=>String(p.engine_type).startsWith("candle_"));
-  else if (STATE.trackFilter==="macro") list = active.filter((p)=>String(p.engine_type).startsWith("macro_"));
-  return `
-    <div class="row" style="margin-bottom:8px;gap:8px;">
-      <button class="btn btn-ghost" style="flex:1;" onclick="openLookbackModal()">${SVG_SLID} Ventanas</button>
-      <button class="btn ${STATE.showMatrix?"btn-cyan":"btn-ghost"}" style="flex:1;" onclick="STATE.showMatrix=!STATE.showMatrix;render();">Matriz</button>
+    <div class="card-12 col-gap6" style="padding:10px;">
+      <div class="row-gap">
+        <span class="c-yellow" style="display:inline-flex;">${SF.trophy}</span>
+        ${best
+          ? `<span style="font-size:11px;font-weight:700;color:${best.pct >= 80 ? "var(--green)" : "var(--yellow)"};">MEJOR TEMPORALIDAD: ${esc(best.label)} (${Math.trunc(best.pct)}% · ${best.hits}/${best.total})</span>`
+          : `<span class="sec" style="font-size:11px;font-weight:700;">MEJOR TEMPORALIDAD: esperando cierres de mercado</span>`}
+      </div>
+      ${speedStats.length ? `<div class="hscroll gap6">${speedStats.map(st =>
+        `<span style="font-size:11px;font-weight:700;color:${st.pct >= 80 ? "var(--green)" : "#fff"};padding:4px 8px;border-radius:999px;background:${st.pct >= 80 ? "rgba(33,212,140,0.16)" : "var(--card-elev)"};white-space:nowrap;">${esc(st.label)}: ${Math.trunc(st.pct)}% (${st.hits}/${st.total})</span>`
+      ).join("")}</div>` : ""}
     </div>
-    ${STATE.showMatrix ? renderMatrix() : ""}
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-val" style="color:var(--cyan);">${active.length}</div><div class="sub">Activas</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:var(--green);">${active.filter((p)=>p.in_watchlist).length}</div><div class="sub">Guardadas</div></div>
-      <div class="stat-box"><div class="stat-val" style="color:var(--yellow);">${acc}</div><div class="sub">Precisión (${closed.length})</div></div>
+
+    <div class="ios-seg">
+      <button class="ios-seg-btn ${state.filterMode === 0 ? "active" : ""}" onclick="setFilterMode(0)">Seguimiento</button>
+      <button class="ios-seg-btn ${state.filterMode === 1 ? "active" : ""}" onclick="setFilterMode(1)">Todas (${clean.length})</button>
+      <button class="ios-seg-btn ${state.filterMode === 2 ? "active" : ""}" onclick="setFilterMode(2)">Historial (${evaluated.length})</button>
     </div>
-    <div class="chips">
-      <button class="chip ${STATE.trackFilter==="all"?"active":""}" onclick="STATE.trackFilter='all';render();">Todas (${active.length})</button>
-      <button class="chip ${STATE.trackFilter==="watch"?"active":""}" onclick="STATE.trackFilter='watch';render();">Guardadas</button>
-      <button class="chip ${STATE.trackFilter==="candles"?"active":""}" onclick="STATE.trackFilter='candles';render();">Velas</button>
-      <button class="chip ${STATE.trackFilter==="macro"?"active":""}" onclick="STATE.trackFilter='macro';render();">Macro</button>
+
+    <div class="hscroll gap6">
+      ${ENGINE_FILTERS.map(f => {
+        const cnt = f.id === "all" ? modeFiltered.length : modeFiltered.filter(p => p.engine_type === f.id).length;
+        const active = state.selectedSpeed === f.id;
+        return `<button class="spd-chip ${active ? "active" : ""} ${!active && cnt === 0 ? "muted" : ""}" onclick="setSpeedFilter('${f.id}')">
+          <span>${esc(f.label)}</span>
+          ${cnt > 0 ? `<span class="spd-cnt">${cnt}</span>` : ""}
+        </button>`;
+      }).join("")}
     </div>
-    ${list.length ? list.map(renderPredCard).join("") : `<div class="card sub">Sin tarjetas en este filtro.</div>`}
-  `;
+
+    ${visible.length ? visible.map(p => {
+      const trId = registerTrace({
+        title: `Predicción ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
+        trafficLight: p.status === "miss" ? "red" : (p.uncertainty_flag ? "yellow" : "green"),
+        sourceName: engineBadgeTitle(p.engine_type),
+        sourceUrl: null,
+        bias: null,
+        trace: p.traceability,
+        extraNote: p.autopsy_note,
+      });
+      return `<div class="pred-outer">
+        <div class="row-gap">
+          <span style="font-size:17px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
+          ${p.status === "hit" || p.status === "miss"
+            ? `<span class="status-badge ${p.status}">${p.status === "hit" ? "ACIERTO" : "FALLO"}</span>`
+            : ""}
+        </div>
+        ${renderPredictionSummaryCard(p, trId)}
+        ${p.autopsy_note ? `<div style="font-size:12px;color:${p.status === "hit" ? "var(--green)" : "var(--red)"};padding:10px;border-radius:8px;background:rgba(10,13,20,0.7);">${esc(p.autopsy_note)}</div>` : ""}
+      </div>`;
+    }).join("") : `<div class="empty-card">
+      ${state.filterMode === 2 ? SF.clockLoopLg : SF.bookmarkSlash}
+      <div style="font-size:12px;max-width:290px;">${esc(emptyMsg)}</div>
+    </div>`}
+  </div>`;
 }
 
 function render() {
-  const app = document.getElementById("app");
-  if (STATE.tab==="watchlist") app.innerHTML = renderWatchlist();
-  else if (STATE.tab==="heatmap") app.innerHTML = renderHeatmap();
-  else if (STATE.tab==="search") { app.innerHTML = renderSearch(); drawChart(); }
-  else app.innerHTML = renderTracking();
+  traceRegistry.clear();
+  traceSeq = 1;
+  renderNav();
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.tab === state.tab);
+  });
+
+  const root = document.getElementById("page-root");
+  if (state.tab === "watchlist") root.innerHTML = renderWatchlistTab();
+  else if (state.tab === "heatmap") root.innerHTML = renderHeatmapTab();
+  else if (state.tab === "search") root.innerHTML = renderSearchTab();
+  else root.innerHTML = renderSeguimientoTab();
 }
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadAll(false); checkRemoteVersion(false); } });
-loadAll(false); checkRemoteVersion(false);
-setInterval(() => loadAll(false), 20000);
-setInterval(() => checkRemoteVersion(false), 60000);
+/* ====== Sheets exactas de Swift (Traceability, Lookback, AppUpdate) ====== */
+function openTrace(trId) {
+  const payload = traceRegistry.get(trId);
+  if (!payload) return;
+  state.sheet = { type: "trace", data: payload };
+  renderSheet();
+}
+function openLookbackSheet() {
+  state.lookbackDraft = { ...state.lookbackConfig };
+  state.sheet = { type: "lookback" };
+  renderSheet();
+}
+function openUpdateSheet() {
+  state.sheet = { type: "update" };
+  renderSheet();
+  checkPwaVersion(false);
+}
+function closeSheet() {
+  state.sheet = null;
+  document.getElementById("sheet-backdrop").classList.remove("open");
+}
+
+function renderSheet() {
+  const bd = document.getElementById("sheet-backdrop");
+  const panel = document.getElementById("sheet-panel");
+  const left = document.getElementById("sheet-left");
+  const title = document.getElementById("sheet-title");
+  const right = document.getElementById("sheet-right");
+  const body = document.getElementById("sheet-scroll");
+
+  if (!state.sheet) {
+    bd.classList.remove("open");
+    return;
+  }
+  bd.classList.add("open");
+  panel.classList.toggle("medium", state.sheet.type === "update");
+
+  if (state.sheet.type === "trace") {
+    const p = state.sheet.data;
+    const tr = p.trace || {};
+    left.innerHTML = "";
+    title.textContent = "Trazabilidad (i)";
+    right.innerHTML = `<button class="sheet-btn" onclick="closeSheet()">Cerrar</button>`;
+
+    let html = `<div class="row-between">
+      ${renderTrafficBadge(p.trafficLight, true)}
+      ${p.sourceName ? `<span class="sec" style="font-size:12px;font-weight:700;">${esc(p.sourceName)}</span>` : ""}
+    </div>
+    <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">${esc(p.title)}</div>`;
+
+    if (tr.verified_reality) {
+      html += `<div class="card-12 col-gap4">
+        <div class="c-green" style="font-size:11px;font-weight:700;">REALIDAD VERIFICADA</div>
+        <div style="font-size:14px;color:#fff;">${esc(tr.verified_reality)}</div>
+      </div>`;
+    }
+    if (p.bias) {
+      html += `<div class="card-12 col-gap4">
+        <div class="c-yellow" style="font-size:11px;font-weight:700;">SESGO EDITORIAL / TONO</div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.9);">${esc(p.bias)}</div>
+      </div>`;
+    }
+    if (Array.isArray(tr.top_3_causes) && tr.top_3_causes.length) {
+      html += `<div class="card-12 col-gap8">
+        <div class="c-cyan" style="font-size:11px;font-weight:700;">TOP 3 CAUSAS CON DATOS REALES</div>
+        ${tr.top_3_causes.map((c, i) => `<div class="step-row cause-box">
+          <span class="step-num">${i + 1}</span>
+          <span style="font-size:14px;color:#fff;">${esc(c)}</span>
+        </div>`).join("")}
+      </div>`;
+    }
+    if (Array.isArray(tr.steps) && tr.steps.length) {
+      const okSteps = tr.steps.length >= 5;
+      html += `<div class="card-12 col-gap6">
+        <div class="row-between">
+          <span class="c-cyan" style="font-size:11px;font-weight:700;">LÍNEA DE PENSAMIENTO (CROSS-REFERENCING)</span>
+          <span style="font-size:11px;font-weight:700;color:${okSteps ? "var(--green)" : "var(--yellow)"};background:${okSteps ? "rgba(33,212,140,0.16)" : "rgba(250,191,46,0.16)"};padding:2px 8px;border-radius:999px;white-space:nowrap;">${tr.steps.length} pasos</span>
+        </div>
+        ${tr.steps.map((st, i) => `<div class="step-row">
+          <span class="step-num">${i + 1}</span>
+          <span style="font-size:14px;color:rgba(255,255,255,0.9);">${esc(st)}</span>
+        </div>`).join("")}
+      </div>`;
+    }
+    if (Array.isArray(tr.related_news) && tr.related_news.length) {
+      html += `<div class="card-12 col-gap10">
+        <div class="row-between">
+          <span class="c-cyan" style="font-size:11px;font-weight:700;">FUENTES Y NOTICIAS DE RESPALDO</span>
+          <span style="font-size:11px;font-weight:700;color:var(--green);background:rgba(33,212,140,0.16);padding:2px 8px;border-radius:999px;">${tr.related_news.length} fuentes</span>
+        </div>
+        ${tr.related_news.map(item => `<div class="col-gap6" style="padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);">
+          <div class="row-gap">
+            ${renderTrafficBadge(item.traffic_light || "yellow", false)}
+            <span class="c-cyan" style="font-size:11px;font-weight:700;">${esc(item.source || "Fuente")}</span>
+            <span style="flex:1"></span>
+            ${item.published_at ? `<span class="sec" style="font-size:11px;">${esc(shortLocal(item.published_at))}</span>` : ""}
+          </div>
+          <div style="font-size:14px;font-weight:700;color:#fff;">${esc(item.title)}</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.86);">${esc(item.summary)}</div>
+          ${item.url ? `<a class="rel-link" style="font-size:12px;padding-top:2px;" href="${esc(item.url)}" target="_blank" rel="noopener">${SF.extLink}<span>Abrir noticia original</span></a>` : ""}
+        </div>`).join("")}
+      </div>`;
+    }
+    if (p.extraNote) {
+      html += `<div class="sec" style="font-size:12px;">${esc(p.extraNote)}</div>`;
+    }
+    if (p.sourceUrl) {
+      html += `<a class="primary-btn" style="background:rgba(61,189,249,0.20);color:var(--cyan);" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener">${SF.safari}<span>Abrir fuente original</span></a>`;
+    }
+    body.innerHTML = html;
+    return;
+  }
+
+  if (state.sheet.type === "lookback") {
+    left.innerHTML = `<button class="sheet-btn" onclick="closeSheet()">Cancelar</button>`;
+    title.textContent = "Ventanas de Historial";
+    right.innerHTML = "";
+
+    body.innerHTML = `
+      <div class="sec" style="font-size:12px;line-height:1.38;">Elige la ventana principal para cada temporalidad (además cada tarjeta siempre compara Corto · Mediano · Largo lado a lado). Se sincroniza en espejo y tu Mac recalcula en ≤20 seg.</div>
+      <div class="row-gap" style="padding:10px;border-radius:10px;background:rgba(255,159,10,0.14);border:1px solid rgba(255,159,10,0.45);color:var(--orange);font-size:11px;font-weight:700;">
+        ${SF.star}<span>Marcado en naranja = ventana óptima recomendada para esa temporalidad.</span>
+      </div>
+      ${LOOKBACK_SPECS.map(spec => {
+        const cur = state.lookbackDraft[spec.engine] || spec.recommendedKey;
+        const selChoice = spec.choices.find(c => c.key === cur);
+        const isOptCur = cur === spec.recommendedKey;
+        return `<div class="card col-gap8">
+          <div class="row-between">
+            <span class="row-gap" style="font-size:15px;font-weight:700;color:#fff;">${engineIcon(spec.engine)}<span>${esc(spec.title)}</span></span>
+            ${selChoice ? `<span style="font-size:11px;font-weight:700;color:${isOptCur ? "var(--orange)" : "var(--cyan)"};">${isOptCur ? "★ " + esc(selChoice.detail) + " (Óptima)" : esc(selChoice.detail)}</span>` : ""}
+          </div>
+          <div class="lb-grid">
+            ${spec.choices.map(ch => {
+              const isSel = cur === ch.key;
+              const isRec = ch.key === spec.recommendedKey;
+              return `<button class="lb-choice ${isSel ? "sel" : ""} ${isRec ? "rec" : ""}" onclick="pickLookback('${spec.engine}','${ch.key}')">
+                <span>${isRec ? "★ " + esc(ch.shortLabel) : esc(ch.shortLabel)}</span>
+                ${isRec ? `<span class="lb-opt-sub">Óptima</span>` : ""}
+              </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("")}
+      <button class="primary-btn" style="padding:10px;border-radius:10px;font-size:12px;background:rgba(255,159,10,0.16);color:var(--orange);" onclick="resetLookbackOptimal()">
+        ${SF.star}<span>Usar todas las óptimas recomendadas</span>
+      </button>
+      <button class="primary-btn" style="background:var(--green);color:#000;" ${state.savingLookback ? "disabled" : ""} onclick="saveLookbackConfig()">
+        ${state.savingLookback ? "Guardando..." : "Guardar ventanas en espejo"}
+      </button>
+    `;
+    return;
+  }
+
+  if (state.sheet.type === "update") {
+    left.innerHTML = "";
+    title.textContent = "Versión de la App";
+    right.innerHTML = `<button class="sheet-btn" onclick="closeSheet()">Cerrar</button>`;
+
+    const upd = hasPwaUpdate();
+    const lastTxt = state.lastVersionCheckAt
+      ? `Comprobado a las ${String(state.lastVersionCheckAt.getHours()).padStart(2,"0")}:${String(state.lastVersionCheckAt.getMinutes()).padStart(2,"0")}`
+      : "Sin comprobar aún";
+
+    body.innerHTML = `
+      <div class="card-12 row-gap" style="gap:10px;">
+        <span style="color:${upd ? "var(--orange)" : "var(--green)"};display:inline-flex;">${upd ? SF.arrowDownApp : SF.checkSeal}</span>
+        <div class="col-gap4" style="gap:2px;">
+          <div style="font-size:17px;font-weight:700;color:#fff;">${upd ? "Nueva actualización disponible" : "App actualizada"}</div>
+          <div class="sec" style="font-size:12px;">${esc(lastTxt)}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="card-12 col-gap4" style="gap:3px;">
+          <div class="sec" style="font-size:11px;font-weight:700;">INSTALADA</div>
+          <div class="mono" style="font-size:20px;font-weight:700;color:${upd ? "var(--orange)" : "var(--green)"};">v.${APP_VERSION}</div>
+        </div>
+        <div class="card-12 col-gap4" style="gap:3px;">
+          <div class="sec" style="font-size:11px;font-weight:700;">ÚLTIMA EN GITHUB</div>
+          <div class="mono c-cyan" style="font-size:20px;font-weight:700;">${state.remoteVersion ? "v." + esc(state.remoteVersion) : "—"}</div>
+        </div>
+      </div>
+
+      ${upd ? `
+        ${state.remoteNotes ? `<div class="card-12 col-gap6">
+          <div class="c-orange" style="font-size:11px;font-weight:700;">QUÉ TRAE ESTA VERSIÓN</div>
+          <div style="font-size:14px;color:rgba(255,255,255,0.92);">${esc(state.remoteNotes)}</div>
+        </div>` : ""}
+        <div class="card-12 col-gap8">
+          <div class="c-cyan" style="font-size:11px;font-weight:700;">ACTUALIZACIÓN INSTANTÁNEA (SIN CABLES)</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.85);">Toca el botón naranja para aplicar v.${esc(state.remoteVersion)} al instante sin conectar tu iPhone a ninguna computadora.</div>
+          <button class="primary-btn" style="padding:10px;border-radius:10px;background:var(--orange);color:#000;" onclick="hardReloadPwa()">
+            ${SF.arrowDownCircle}<span>Actualizar ahora a v.${esc(state.remoteVersion)}</span>
+          </button>
+        </div>
+      ` : (state.versionCheckFailed
+        ? `<div class="card-12 c-yellow" style="font-size:12px;">No se pudo contactar GitHub en este momento. Revisa tu conexión y vuelve a comprobar.</div>`
+        : `<div class="card-12" style="font-size:14px;color:rgba(255,255,255,0.85);">Tu aplicación coincide con la última versión publicada en GitHub. No necesitas actualizar.</div>`
+      )}
+
+      <button class="primary-btn" style="padding:10px;border-radius:10px;background:rgba(61,189,249,0.20);color:var(--cyan);" ${state.isCheckingVersion ? "disabled" : ""} onclick="checkPwaVersion(true)">
+        ${state.isCheckingVersion ? `<div class="spinner"></div><span>Comprobando...</span>` : `${SF.refresh}<span>Comprobar actualizaciones ahora</span>`}
+      </button>
+    `;
+  }
+}
+
+/* ====== Interacciones ====== */
+function switchTab(tab) {
+  state.tab = tab;
+  if (tab !== "watchlist") state.detailTicker = null;
+  document.getElementById("scroll-root").scrollTop = 0;
+  document.getElementById("nav-top").classList.remove("scrolled");
+  render();
+  if (tab === "search") {
+    const ca = getCurrentSearchAsset();
+    if (ca && !state.candlesCache[`${ca.ticker}_1d`]) {
+      loadCandles(ca.ticker, "1d", 1300).then(() => render());
+    }
+  }
+}
+
+function selectCategory(slug) {
+  const cat = state.categories.find(c => c.slug === slug);
+  if (!cat) return;
+  if (cat.active) {
+    state.selectedCategory = slug;
+    render();
+  } else {
+    showToast(`${cat.name}: se activa tras validar Piloto Tech`);
+  }
+}
+
+function openAssetDetail(ticker) {
+  state.detailTicker = ticker;
+  state.openMicro = true;
+  state.openMacro = false;
+  state.openSupply = false;
+  state.openComp = false;
+  document.getElementById("scroll-root").scrollTop = 0;
+  render();
+  loadCandles(ticker, "1d", 120).then(() => render());
+}
+function closeAssetDetail() {
+  state.detailTicker = null;
+  document.getElementById("scroll-root").scrollTop = 0;
+  render();
+}
+function toggleDetailGroup(key) {
+  state[key] = !state[key];
+  render();
+}
+function toggleGlossary(blockKey, idx, el) {
+  const term = el.getAttribute("data-term");
+  state.glossarySel[blockKey] = (state.glossarySel[blockKey] === term) ? null : term;
+  render();
+}
+function toggleRelated(predId) {
+  state.relExpanded[predId] = !state.relExpanded[predId];
+  render();
+}
+function selectHmWindow(w) {
+  state.hmWindow = w;
+  state.hmSlider = 1.0;
+  render();
+  updateHeatmap(w, 1.0);
+}
+function onHmSliderInput(el) {
+  const v = parseFloat(el.value);
+  state.hmSlider = v;
+  const pct = Math.round(((v - 0.1) / 0.9) * 100);
+  el.style.setProperty("--val", pct + "%");
+  const lbl = document.getElementById("hm-slider-lbl");
+  if (lbl) lbl.textContent = v >= 0.99 ? "AHORA (EN VIVO)" : `${Math.round(v * 100)}% del historial`;
+}
+function onHmSliderCommit(el) {
+  updateHeatmap(state.hmWindow, parseFloat(el.value));
+}
+function selectHmTicker(tk) {
+  state.hmSelectedTicker = (state.hmSelectedTicker === tk) ? null : tk;
+  render();
+}
+function onSearchInput(val) {
+  state.searchQuery = val;
+  const ca = getCurrentSearchAsset();
+  const scrollEl = document.getElementById("scroll-root");
+  const prevTop = scrollEl.scrollTop;
+  render();
+  const inp = document.getElementById("search-input");
+  if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+  scrollEl.scrollTop = prevTop;
+  if (ca && !state.candlesCache[`${ca.ticker}_1d`]) {
+    loadCandles(ca.ticker, "1d", 1300).then(() => render());
+  }
+}
+function selectSearchTicker(tk) {
+  state.searchQuery = "";
+  state.searchTicker = tk;
+  state.selectedFlagNewsId = null;
+  render();
+  loadCandles(tk, "1d", 1300).then(() => render());
+}
+function toggleFlagNews(id) {
+  state.selectedFlagNewsId = (state.selectedFlagNewsId === id) ? null : id;
+  render();
+}
+function toggleDeepDive() {
+  state.showDeepDive = !state.showDeepDive;
+  render();
+}
+function setFilterMode(m) {
+  state.filterMode = m;
+  render();
+}
+function setSpeedFilter(id) {
+  state.selectedSpeed = id;
+  render();
+}
+function pickLookback(engine, key) {
+  state.lookbackDraft[engine] = key;
+  renderSheet();
+}
+function resetLookbackOptimal() {
+  state.lookbackDraft = { ...LOOKBACK_DEFAULTS };
+  renderSheet();
+}
+
+/* ====== Listeners globales ====== */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+const scrollRoot = document.getElementById("scroll-root");
+const navTop = document.getElementById("nav-top");
+scrollRoot.addEventListener("scroll", () => {
+  if (!state.detailTicker) {
+    navTop.classList.toggle("scrolled", scrollRoot.scrollTop > 34);
+  }
+}, { passive: true });
+
+// Pull to refresh táctil estilo iOS
+let ptrStartY = null;
+scrollRoot.addEventListener("touchstart", (e) => {
+  if (scrollRoot.scrollTop <= 0) ptrStartY = e.touches[0].clientY;
+  else ptrStartY = null;
+}, { passive: true });
+scrollRoot.addEventListener("touchend", (e) => {
+  if (ptrStartY !== null) {
+    const dy = e.changedTouches[0].clientY - ptrStartY;
+    ptrStartY = null;
+    if (dy > 75 && scrollRoot.scrollTop <= 0 && !state.isLoading) {
+      refreshAll(false);
+    }
+  }
+}, { passive: true });
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refreshAll(true);
+    checkPwaVersion(false);
+  }
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+/* ====== Arranque ====== */
+render();
+refreshAll(false);
+checkPwaVersion(false);
+setInterval(() => refreshAll(true), 20000);
 </script>
 </body>
 </html>
