@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trading Web" />
+  <meta name="theme-color" content="#000000" />
+  <title>Proyecto Trading Web</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #14161b;
+      --card2: #1c1f26;
+      --border: rgba(255,255,255,0.08);
+      --text: #f5f7fa;
+      --muted: #8e96a4;
+      --cyan: #3dbdf9;
+      --green: #30d158;
+      --red: #ff453a;
+      --yellow: #ffd60a;
+      --orange: #ff9f0a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 12px 16px 10px;
+      background: rgba(0,0,0,0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .ver-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      border: 1px solid rgba(48,209,88,0.45); color: var(--green); background: rgba(48,209,88,0.14);
+      cursor: pointer;
+    }
+    .ver-pill.outdated {
+      border-color: rgba(255,159,10,0.65); color: var(--orange); background: rgba(255,159,10,0.2);
+    }
+    .ver-pill.neutral {
+      border-color: var(--border); color: var(--muted); background: rgba(255,255,255,0.06);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: var(--cyan);
+      border-radius: 999px; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .main { padding: 12px 14px 20px; max-width: 720px; margin: 0 auto; }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .chip.active { background: rgba(61,189,249,0.18); color: var(--cyan); border-color: rgba(61,189,249,0.5); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 10px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .ticker { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.2px;
+    }
+    .b-green { background: rgba(48,209,88,0.16); color: var(--green); }
+    .b-red { background: rgba(255,69,58,0.16); color: var(--red); }
+    .b-yellow { background: rgba(255,214,10,0.16); color: var(--yellow); }
+    .b-cyan { background: rgba(61,189,249,0.16); color: var(--cyan); }
+    .b-orange { background: rgba(255,159,10,0.18); color: var(--orange); }
+    .dual-box { margin-top: 8px; display: grid; gap: 7px; }
+    .dual-tech, .dual-plain {
+      padding: 9px 10px; border-radius: 10px; font-size: 13px; line-height: 1.38;
+      background: rgba(255,255,255,0.04);
+    }
+    .lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 3px; display: block; }
+    .lbl-cyan { color: var(--cyan); }
+    .lbl-green { color: var(--green); }
+    .lbl-yellow { color: var(--yellow); }
+    .lbl-orange { color: var(--orange); }
+    .btn {
+      border: 0; border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-cyan { background: rgba(61,189,249,0.18); color: var(--cyan); }
+    .btn-green { background: rgba(48,209,88,0.18); color: var(--green); }
+    .btn-orange { background: var(--orange); color: #000; }
+    .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); }
+    .heat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .heat-tile {
+      border-radius: 13px; padding: 13px; border: 1px solid var(--border); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 86px;
+    }
+    .search-input {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; outline: none; margin-bottom: 10px;
+    }
+    canvas.chart {
+      width: 100%; height: 210px; display: block; border-radius: 12px;
+      background: #0b0d11; border: 1px solid var(--border);
+    }
+    .sources-toggle {
+      width: 100%; margin-top: 9px; padding: 8px 10px; border-radius: 9px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+    }
+    .source-item {
+      margin-top: 7px; padding: 9px; border-radius: 9px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .source-link {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 5px;
+      color: var(--cyan); font-size: 11.5px; font-weight: 700; text-decoration: none;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat-val { font-size: 17px; font-weight: 800; }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      background: rgba(10,11,14,0.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+    }
+    .tab {
+      background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 0;
+    }
+    .tab.active { color: var(--cyan); }
+    .tab-ico { font-size: 18px; line-height: 1; }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.72);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px; max-height: 86vh; overflow-y: auto;
+      background: #0d0f13; border-top-left-radius: 20px; border-top-right-radius: 20px;
+      border-top: 1px solid var(--border); padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+    .step-row { display: flex; gap: 9px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+    .step-num {
+      flex: 0 0 21px; height: 21px; border-radius: 50%; background: rgba(61,189,249,0.2);
+      color: var(--cyan); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom));
+      z-index: 60; background: #1e2430; color: #fff; border: 1px solid rgba(61,189,249,0.45);
+      padding: 9px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .win-cell { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 8px; padding: 6px; text-align: center; font-size: 11px; }
+    .win-cell.sel { border-color: rgba(61,189,249,0.6); background: rgba(61,189,249,0.12); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="pageTitle">Watchlist</h1>
+    <div class="top-actions">
+      <button id="verBadge" class="ver-pill neutral" onclick="openVersionModal()">v.0.2.1</button>
+      <button class="icon-btn" title="Refrescar" onclick="loadAll(true)">↻</button>
+    </div>
+  </header>
+
+  <main id="app" class="main"></main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="watchlist" onclick="setTab('watchlist')"><span class="tab-ico">📋</span>Watchlist</button>
+    <button class="tab" data-tab="heatmap" onclick="setTab('heatmap')"><span class="tab-ico">🔥</span>Calor</button>
+    <button class="tab" data-tab="search" onclick="setTab('search')"><span class="tab-ico">📈</span>Análisis</button>
+    <button class="tab" data-tab="tracking" onclick="setTab('tracking')"><span class="tab-ico">🎯</span>Seguimiento</button>
+  </nav>
+
+  <div id="modalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div id="modalBody" class="modal"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
+const LOCAL_VERSION = "0.2.1";
+
+const STATE = {
+  tab: "watchlist",
+  cat: "tecnologia_ia",
+  selectedTicker: "NVDA",
+  searchQuery: "",
+  chartTf: "1d",
+  trackFilter: "all",
+  expandedSources: {},
+  categories: [],
+  assets: [],
+  news: [],
+  predictions: [],
+  reactions: [],
+  candlesByTicker: {},
+  remoteVer: null,
+  remoteNotes: "",
+  hasUpdate: false,
+  checkedVer: false,
+  lastSync: null,
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function parseJsonField(v, fallback) {
+  if (v == null) return fallback;
+  if (typeof v === "object") return v;
+  try { return JSON.parse(v); } catch { return fallback; }
+}
+
+function cmpSemver(a, b) {
+  const pa = String(a || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "").replace(/^[vV. ]+/, "").split(".").map((n) => parseInt(n, 10) || 0);
+  const n = Math.max(pa.length, pb.length);
+  for (let i = 0; i < n; i++) {
+    const va = pa[i] || 0, vb = pb[i] || 0;
+    if (va !== vb) return va > vb ? 1 : -1;
+  }
+  return 0;
+}
+
+function shortDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso).slice(0, 10);
+  return d.toLocaleString("es-MX", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function countdown(iso) {
+  if (!iso) return "";
+  const diff = new Date(iso).getTime() - Date.now();
+  if (isNaN(diff)) return "";
+  if (diff <= 0) return "Vencida";
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 48) return `${hrs}h ${mins % 60}m`;
+  return `${Math.floor(hrs / 24)}d ${hrs % 24}h`;
+}
+
+function engineBadge(et) {
+  const map = {
+    candle_5m: "Vela 5m", candle_15m: "Vela 15m", candle_1h: "Vela 1h",
+    candle_4h: "Vela 4h", candle_1d: "Vela 1D",
+    macro_1w: "Macro 1 Sem", macro_2w: "Macro 2 Sem", macro_1m: "Macro 1 Mes",
+  };
+  return map[et] || et || "Señal";
+}
+
+function lightBadge(tl) {
+  const s = String(tl || "yellow").toLowerCase();
+  if (s === "green") return `<span class="badge b-green"><span class="dot"></span>VERDE</span>`;
+  if (s === "red") return `<span class="badge b-red"><span class="dot"></span>ROJO</span>`;
+  return `<span class="badge b-yellow"><span class="dot"></span>AMARILLO</span>`;
+}
+
+async function sbGet(path) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    cache: "no-store",
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+async function sbPatch(path, body) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method: "PATCH",
+    headers: {
+      apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json", Prefer: "return=minimal",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`PATCH HTTP ${r.status}`);
+}
+
+async function checkRemoteVersion(manual = false) {
+  try {
+    const r = await fetch(`./pwa_version.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!r.ok) throw new Error("no ver");
+    const j = await r.json();
+    STATE.remoteVer = j.version || LOCAL_VERSION;
+    STATE.remoteNotes = j.notes || "";
+    STATE.hasUpdate = cmpSemver(STATE.remoteVer, LOCAL_VERSION) > 0;
+    STATE.checkedVer = true;
+    renderVersionBadge();
+    if (manual) toast(STATE.hasUpdate ? `Nueva v.${STATE.remoteVer} lista` : "App actualizada");
+  } catch {
+    STATE.checkedVer = false;
+    renderVersionBadge();
+  }
+}
+
+function renderVersionBadge() {
+  const el = document.getElementById("verBadge");
+  if (!el) return;
+  if (STATE.hasUpdate) {
+    el.className = "ver-pill outdated";
+    el.innerHTML = `⬇ v.${esc(LOCAL_VERSION)} · Actualizar`;
+  } else if (STATE.checkedVer) {
+    el.className = "ver-pill";
+    el.innerHTML = `<span class="dot"></span>v.${esc(LOCAL_VERSION)}`;
+  } else {
+    el.className = "ver-pill neutral";
+    el.textContent = `v.${LOCAL_VERSION}`;
+  }
+}
+
+async function forcePwaReload() {
+  toast("Actualizando a la última versión...");
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update().catch(() => {})));
+    }
+  } catch {}
+  const u = new URL(window.location.href);
+  u.searchParams.set("v", String(Date.now()));
+  window.location.replace(u.toString());
+}
+
+function openVersionModal() {
+  const up = STATE.hasUpdate;
+  openModal(`
+    <div class="row" style="margin-bottom:12px;">
+      <strong style="font-size:17px;">Versión de la App Web</strong>
+      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="sub">INSTALADA</div>
+          <div class="mono" style="font-size:19px;font-weight:800;color:${up ? "var(--orange)" : "var(--green)"};">v.${esc(LOCAL_VERSION)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="sub">ÚLTIMA EN GITHUB</div>
+          <div class="mono" style="font-size:19px;font-weight:800;color:var(--cyan);">v.${esc(STATE.remoteVer || LOCAL_VERSION)}</div>
+        </div>
+      </div>
+    </div>
+    ${up ? `
+      <div class="card">
+        <span class="lbl lbl-orange">QUÉ TRAE LA NUEVA VERSIÓN</span>
+        <div style="font-size:13px;line-height:1.4;">${esc(STATE.remoteNotes || "Mejoras nuevas listas en GitHub.")}</div>
+        <button class="btn btn-orange" style="width:100%;margin-top:12px;padding:11px;" onclick="forcePwaReload()">⬇ Actualizar ahora al instante</button>
+      </div>
+    ` : `
+      <div class="card" style="font-size:13px;color:rgba(255,255,255,0.86);">
+        Tu Web App coincide con la última versión en GitHub. Cuando Diego publique cambios nuevos, aquí mismo te aparecerá el botón para recargar al instante sin conectar ningún cable.
+      </div>
+    `}
+    <button class="btn btn-cyan" style="width:100%;padding:11px;" onclick="checkRemoteVersion(true).then(openVersionModal)">↻ Comprobar actualizaciones ahora</button>
+  `);
+}
+
+async function loadAll(showFeedback = false) {
+  try {
+    const [cats, assets, news, preds, reacts] = await Promise.all([
+      sbGet("categories?select=*&order=sort_order.asc"),
+      sbGet("assets?select=*&order=rank.asc"),
+      sbGet("news_items?select=*&order=published_at.desc&limit=120"),
+      sbGet("predictions?select=*&order=confidence_pct.desc&limit=200"),
+      sbGet("action_reactions?select=*&order=ts_utc.desc&limit=30"),
+    ]);
+    STATE.categories = cats || [];
+    STATE.assets = assets || [];
+    STATE.news = (news || []).map((n) => ({
+      ...n,
+      glossary: parseJsonField(n.glossary, []),
+      traceability: parseJsonField(n.traceability, {}),
+    }));
+    STATE.predictions = (preds || []).map((p) => ({
+      ...p,
+      traceability: parseJsonField(p.traceability, {}),
+      calibration_matrix: parseJsonField(p.calibration_matrix, []),
+    }));
+    STATE.reactions = reacts || [];
+    STATE.lastSync = new Date();
+    if (showFeedback) toast("Datos actualizados");
+    render();
+    if (STATE.tab === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
+  } catch (e) {
+    if (showFeedback) toast("Sin conexión con Supabase");
+  }
+}
+
+async function loadCandles(ticker, tf) {
+  if (!ticker) return;
+  const key = `${ticker}_${tf}`;
+  try {
+    const rows = await sbGet(`price_candles?select=ts_utc,open,high,low,close,volume&ticker=eq.${encodeURIComponent(ticker)}&timeframe=eq.${encodeURIComponent(tf)}&order=ts_utc.desc&limit=120`);
+    STATE.candlesByTicker[key] = (rows || []).reverse();
+    if (STATE.tab === "search" && STATE.selectedTicker === ticker && STATE.chartTf === tf) {
+      drawChart();
+    }
+  } catch {}
+}
+
+function setTab(t) {
+  STATE.tab = t;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
+  const titles = { watchlist: "Watchlist", heatmap: "Mapa de Calor", search: "Buscar y Análisis", tracking: "Seguimiento" };
+  document.getElementById("pageTitle").textContent = titles[t] || "Proyecto Trading";
+  render();
+  if (t === "search") loadCandles(STATE.selectedTicker, STATE.chartTf);
+}
+
+function openModal(html) {
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("modalBg").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalBg").classList.remove("open");
+}
+
+function openTraceModal(title, tl, trace, extra = {}) {
+  const tr = trace || {};
+  const causes = Array.isArray(tr.top_3_causes) ? tr.top_3_causes : [];
+  const steps = Array.isArray(tr.steps) ? tr.steps : [];
+  const relNews = Array.isArray(tr.related_news) ? tr.related_news : [];
+  openModal(`
+    <div class="row" style="margin-bottom:10px;">
+      ${lightBadge(tl)}
+      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    </div>
+    <div style="font-size:16px;font-weight:800;margin-bottom:12px;">${esc(title)}</div>
+    ${tr.verified_reality ? `<div class="card"><span class="lbl lbl-green">REALIDAD VERIFICADA</span><div style="font-size:13px;">${esc(tr.verified_reality)}</div></div>` : ""}
+    ${extra.bias ? `<div class="card"><span class="lbl lbl-yellow">SESGO EDITORIAL / TONO</span><div style="font-size:13px;">${esc(extra.bias)}</div></div>` : ""}
+    ${causes.length ? `
+      <div class="card">
+        <span class="lbl lbl-cyan">TOP 3 CAUSAS CON DATOS REALES</span>
+        ${causes.map((c, i) => `<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(c)}</div></div>`).join("")}
+      </div>
+    ` : ""}
+    ${steps.length ? `
+      <div class="card">
+        <div class="row">
+          <span class="lbl lbl-cyan" style="margin:0;">LÍNEA DE PENSAMIENTO (CROSS-REFERENCING)</span>
+          <span class="badge ${steps.length >= 5 ? "b-green" : "b-yellow"}">${steps.length} pasos</span>
+        </div>
+        ${steps.map((s, i) => `<div class="step-row"><span class="step-num">${i+1}</span><div>${esc(s)}</div></div>`).join("")}
+      </div>
+    ` : ""}
+    ${relNews.length ? `
+      <div class="card">
+        <div class="row">
+          <span class="lbl lbl-cyan" style="margin:0;">FUENTES Y NOTICIAS DE RESPALDO</span>
+          <span class="badge b-green">${relNews.length} fuentes</span>
+        </div>
+        ${relNews.map((n) => `
+          <div class="source-item">
+            <div class="row" style="margin-bottom:4px;">
+              <span class="badge b-cyan">${esc(n.source || "Fuente")}</span>
+              <span class="sub">${esc(shortDate(n.published_at))}</span>
+            </div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:4px;">${esc(n.title)}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.84);line-height:1.38;">${esc(n.summary)}</div>
+            ${n.url ? `<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">↗ Abrir noticia original</a>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+    ${extra.sourceUrl ? `<a class="btn btn-cyan" style="width:100%;text-decoration:none;padding:11px;" href="${esc(extra.sourceUrl)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : ""}
+  `);
+}
+
+function openAssetModal(ticker) {
+  const a = STATE.assets.find((x) => x.ticker === ticker);
+  if (!a) return;
+  const aNews = STATE.news.filter((n) => n.ticker === ticker || n.scope === "macro").slice(0, 12);
+  const suppliers = parseJsonField(a.suppliers, []);
+  const competitors = parseJsonField(a.competitors, []);
+  openModal(`
+    <div class="row" style="margin-bottom:10px;">
+      <div>
+        <div style="font-size:20px;font-weight:800;">${esc(a.ticker)} · ${esc(a.name)}</div>
+        <div class="sub">Precio: $${Number(a.last_price || 0).toFixed(2)} · ATR 14d: ${Number(a.atr_pct_14d || 0).toFixed(2)}%</div>
+      </div>
+      <button class="btn btn-ghost" onclick="closeModal()">Cerrar</button>
+    </div>
+    <div class="card">
+      <div class="row-wrap">
+        <span class="badge b-cyan">Proveedores: ${esc(suppliers.join(", ") || "—")}</span>
+        <span class="badge b-yellow">Competencia: ${esc(competitors.join(", ") || "—")}</span>
+      </div>
+      <button class="btn btn-cyan" style="width:100%;margin-top:10px;" onclick="STATE.selectedTicker='${esc(a.ticker)}';closeModal();setTab('search');">📈 Ver gráfica y predicciones de ${esc(a.ticker)}</button>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:10px 0 6px;">NOTICIAS RECIENTES (${aNews.length})</div>
+    ${aNews.map((n, idx) => `
+      <div class="card">
+        <div class="row">
+          ${lightBadge(n.traffic_light)}
+          <span class="sub">${esc(n.source_id || "")} · ${esc(shortDate(n.published_at))}</span>
+        </div>
+        <div style="font-size:14px;font-weight:700;margin-top:6px;">${esc(n.title_original)}</div>
+        <div class="dual-box">
+          ${n.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(n.summary_tech)}</div>` : ""}
+          ${n.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(n.summary_plain_es)}</div>` : ""}
+        </div>
+        <div class="row" style="margin-top:8px;">
+          ${n.source_url ? `<a class="source-link" style="margin:0;" href="${esc(n.source_url)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : "<span></span>"}
+          <button class="icon-btn" onclick="openNewsTrace('${esc(n.id)}')">i</button>
+        </div>
+      </div>
+    `).join("")}
+  `);
+}
+
+function openNewsTrace(id) {
+  const n = STATE.news.find((x) => x.id === id);
+  if (!n) return;
+  openTraceModal(n.title_original, n.traffic_light, n.traceability, { bias: n.editorial_bias, sourceUrl: n.source_url });
+}
+
+function openPredTrace(id) {
+  const p = STATE.predictions.find((x) => x.id === id);
+  if (!p) return;
+  const tl = (p.confidence_pct || 0) >= 80 ? "green" : ((p.confidence_pct || 0) >= 65 ? "yellow" : "red");
+  openTraceModal(`${p.ticker} · ${engineBadge(p.engine_type)}`, tl, p.traceability, {});
+}
+
+async function toggleWatch(id) {
+  const p = STATE.predictions.find((x) => x.id === id);
+  if (!p) return;
+  const next = !p.in_watchlist;
+  p.in_watchlist = next;
+  render();
+  try {
+    await sbPatch(`predictions?id=eq.${encodeURIComponent(id)}`, { in_watchlist: next });
+    toast(next ? "Agregada a Seguimiento (espejo)" : "Quitada de Seguimiento");
+  } catch {
+    p.in_watchlist = !next;
+    render();
+    toast("No se pudo guardar en Supabase");
+  }
+}
+
+function toggleSources(id) {
+  STATE.expandedSources[id] = !STATE.expandedSources[id];
+  render();
+}
+
+function shareWhatsApp(id) {
+  const p = STATE.predictions.find((x) => x.id === id);
+  if (!p) return;
+  const dir = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LATERAL");
+  const txt = `Proyecto Trading | ${p.ticker} (${engineBadge(p.engine_type)}): ${dir} · Confianza ${Number(p.confidence_pct||0).toFixed(1)}% (${p.pattern_reps||0} reps) · Rango $${Number(p.target_low||0).toFixed(2)} - $${Number(p.target_high||0).toFixed(2)}. ${p.summary_plain_es || ""}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
+}
+
+function renderPredCard(p) {
+  const isUp = p.direction === "up", isDown = p.direction === "down";
+  const dirCls = isUp ? "b-green" : (isDown ? "b-red" : "b-yellow");
+  const dirTxt = isUp ? "SUBE" : (isDown ? "BAJA" : "LATERAL");
+  const tr = p.traceability || {};
+  const relNews = Array.isArray(tr.related_news) ? tr.related_news : [];
+  const winComp = Array.isArray(tr.window_comparison) ? tr.window_comparison : [];
+  const expOpen = !!STATE.expandedSources[p.id];
+  const conf = Number(p.confidence_pct || 0);
+  const confCol = conf >= 85 ? "var(--cyan)" : (conf >= 80 ? "var(--green)" : "var(--yellow)");
+  const sim100 = p.simulated_return_pct != null ? (100 * (1 + Number(p.simulated_return_pct) / 100)).toFixed(2) : null;
+
+  return `
+    <div class="card">
+      <div class="row">
+        <div class="row-wrap">
+          <span class="ticker">${esc(p.ticker)}</span>
+          <span class="badge b-cyan">${esc(engineBadge(p.engine_type))}</span>
+        </div>
+        <div class="row-wrap">
+          <span class="sub">${p.status === "active" ? "Vence: " + esc(countdown(p.expires_at)) : esc(shortDate(p.expires_at))}</span>
+          <button class="icon-btn" onclick="openPredTrace('${esc(p.id)}')">i</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:9px;">
+        <div class="row-wrap">
+          <span class="badge ${dirCls}" style="font-size:12px;padding:4px 9px;">${dirTxt}</span>
+          ${p.target_low != null && p.target_high != null ? `<span class="mono" style="font-size:12px;font-weight:700;">$${Number(p.target_low).toFixed(2)} – $${Number(p.target_high).toFixed(2)}</span>` : ""}
+        </div>
+        <span class="mono" style="font-size:12px;font-weight:800;color:${confCol};">${conf.toFixed(1)}% (${p.pattern_reps || 0} reps)</span>
+      </div>
+
+      ${tr.lookback_label ? `<div class="sub" style="margin-top:6px;">Ventana: <strong style="color:#fff;">${esc(tr.lookback_label)}</strong>${tr.bars_scanned ? ` · ${tr.bars_scanned} velas` : ""}${tr.lookback_from ? ` (${esc(tr.lookback_from)} → ${esc(tr.lookback_to)})` : ""}</div>` : ""}
+
+      ${winComp.length ? `
+        <div class="win-grid">
+          ${winComp.map((w) => `
+            <div class="win-cell ${w.is_selected ? "sel" : ""}">
+              <div style="font-weight:800;color:var(--cyan);">${esc(w.tier)} (${esc(w.label)})</div>
+              <div class="mono" style="margin-top:2px;">${w.pct != null ? Number(w.pct).toFixed(1) + "%" : "—"} · ${w.reps || 0}r</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      <div class="dual-box">
+        ${p.summary_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(p.summary_tech)}</div>` : ""}
+        ${p.summary_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(p.summary_plain_es)}</div>` : ""}
+      </div>
+
+      ${(p.scenario_a || p.scenario_b) ? `
+        <div style="margin-top:8px;font-size:12px;color:var(--muted);line-height:1.4;">
+          ${p.scenario_a ? `<div><strong style="color:var(--green);">Escenario A:</strong> ${esc(p.scenario_a)}</div>` : ""}
+          ${p.scenario_b ? `<div><strong style="color:var(--red);">Escenario B:</strong> ${esc(p.scenario_b)}</div>` : ""}
+        </div>
+      ` : ""}
+
+      ${sim100 ? `<div class="sub" style="margin-top:6px;">Simulación $100 → <strong style="color:${Number(p.simulated_return_pct)>=0?'var(--green)':'var(--red)'};">$${sim100} (${Number(p.simulated_return_pct).toFixed(2)}%)</strong></div>` : ""}
+
+      ${relNews.length ? `
+        <button class="sources-toggle" onclick="toggleSources('${esc(p.id)}')">
+          <span>📰 Fuentes de respaldo (${relNews.length}) · Resumen y enlaces</span>
+          <span>${expOpen ? "▲" : "▼"}</span>
+        </button>
+        ${expOpen ? relNews.map((n) => `
+          <div class="source-item">
+            <div class="row" style="margin-bottom:3px;">
+              <span class="badge b-cyan">${esc(n.source || "Fuente")}</span>
+              <span class="sub">${esc(shortDate(n.published_at))}</span>
+            </div>
+            <div style="font-size:12.5px;font-weight:700;">${esc(n.title)}</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.84);margin-top:3px;line-height:1.35;">${esc(n.summary)}</div>
+            ${n.url ? `<a class="source-link" href="${esc(n.url)}" target="_blank" rel="noopener">↗ Abrir fuente original</a>` : ""}
+          </div>
+        `).join("") : ""}
+      ` : ""}
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn ${p.in_watchlist ? "btn-green" : "btn-ghost"}" onclick="toggleWatch('${esc(p.id)}')">
+          ${p.in_watchlist ? "★ En Seguimiento" : "☆ Seguir"}
+        </button>
+        <button class="btn btn-cyan" onclick="shareWhatsApp('${esc(p.id)}')">WhatsApp</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderWatchlist() {
+  const activeCats = STATE.categories.length ? STATE.categories : [{ slug: "tecnologia_ia", name: "Tecnología e IA", active: true }];
+  const list = STATE.assets.filter((a) => !STATE.cat || a.category_slug === STATE.cat);
+  return `
+    <div class="chips">
+      ${activeCats.map((c) => `
+        <button class="chip ${STATE.cat === c.slug ? "active" : ""}" onclick="STATE.cat='${esc(c.slug)}';render();">
+          ${esc(c.name)}${c.active ? "" : " 🔒"}
+        </button>
+      `).join("")}
+    </div>
+    ${list.length ? list.map((a) => {
+      const chg = Number(a.change_pct_1d || 0);
+      const col = chg >= 0 ? "var(--green)" : "var(--red)";
+      return `
+        <div class="card" style="cursor:pointer;" onclick="openAssetModal('${esc(a.ticker)}')">
+          <div class="row">
+            <div>
+              <div class="row-wrap">
+                <span class="ticker">${esc(a.ticker)}</span>
+                ${lightBadge(a.traffic_light)}
+              </div>
+              <div class="sub" style="margin-top:3px;">${esc(a.name)} · ATR 14d: ${Number(a.atr_pct_14d || 0).toFixed(2)}%</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:17px;font-weight:800;">$${Number(a.last_price || 0).toFixed(2)}</div>
+              <div class="mono" style="font-size:12.5px;font-weight:800;color:${col};">${chg >= 0 ? "+" : ""}${chg.toFixed(2)}%</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("") : `<div class="card sub">Categoría bloqueada o sin activos cargados todavía.</div>`}
+  `;
+}
+
+function renderHeatmap() {
+  const tiles = STATE.assets.map((a) => {
+    const chg = Number(a.change_pct_1d || 0);
+    const alpha = Math.min(0.42, Math.max(0.12, Math.abs(chg) / 8));
+    const bg = chg >= 0 ? `rgba(48,209,88,${alpha})` : `rgba(255,69,58,${alpha})`;
+    return `
+      <div class="heat-tile" style="background:${bg};" onclick="STATE.selectedTicker='${esc(a.ticker)}';setTab('search');">
+        <div class="row">
+          <span class="ticker">${esc(a.ticker)}</span>
+          <span class="mono" style="font-size:12px;">$${Number(a.last_price||0).toFixed(2)}</span>
+        </div>
+        <div class="sub" style="color:rgba(255,255,255,0.8);">${esc(a.name)}</div>
+        <div class="mono" style="font-size:18px;font-weight:800;color:${chg>=0?'var(--green)':'var(--red)'};">${chg>=0?'+':''}${chg.toFixed(2)}%</div>
+      </div>
+    `;
+  }).join("");
+
+  const reacts = STATE.reactions.map((r) => `
+    <div class="card">
+      <div class="row">
+        <span class="badge b-red">${esc(r.falling_ticker)} ${Number(r.falling_pct||0).toFixed(2)}%</span>
+        <span style="font-weight:800;color:var(--cyan);">⇄</span>
+        <span class="badge b-green">${esc(r.rising_ticker)} +${Number(r.rising_pct||0).toFixed(2)}%</span>
+      </div>
+      ${r.correlation_broken ? `<div class="badge b-orange" style="margin-top:6px;">⚠ Correlación rota</div>` : ""}
+      <div class="dual-box">
+        ${r.explanation_tech ? `<div class="dual-tech"><span class="lbl lbl-cyan">TÉCNICO</span>${esc(r.explanation_tech)}</div>` : ""}
+        ${r.explanation_plain_es ? `<div class="dual-plain"><span class="lbl lbl-green">ESPAÑOL NORMAL</span>${esc(r.explanation_plain_es)}</div>` : ""}
+      </div>
+    </div>
+  `).join("");
+
+  return `
+    <div class="heat-grid">${tiles}</div>
+    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:14px 0 8px;">ACCIÓN – REACCIÓN (${STATE.reactions.length})</div>
+    ${reacts || `<div class="card sub">Sin pares de acción-reacción registrados aún.</div>`}
+  `;
+}
+
+function renderSearch() {
+  const q = STATE.searchQuery.trim().toLowerCase();
+  const filtered = STATE.assets.filter((a) => !q || a.ticker.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+  const cur = STATE.assets.find((a) => a.ticker === STATE.selectedTicker) || filtered[0];
+  if (cur && cur.ticker !== STATE.selectedTicker && !q) STATE.selectedTicker = cur.ticker;
+  const preds = STATE.predictions.filter((p) => p.ticker === STATE.selectedTicker && p.status === "active");
+
+  return `
+    <input class="search-input" placeholder="Buscar ticker o empresa (ej. NVDA, AMD...)" value="${esc(STATE.searchQuery)}"
+      oninput="STATE.searchQuery=this.value;render();" />
+    <div class="chips">
+      ${filtered.map((a) => `
+        <button class="chip ${STATE.selectedTicker === a.ticker ? "active" : ""}"
+          onclick="STATE.selectedTicker='${esc(a.ticker)}';render();loadCandles('${esc(a.ticker)}', STATE.chartTf);">
+          ${esc(a.ticker)}
+        </button>
+      `).join("")}
+    </div>
+    ${cur ? `
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <div>
+            <div class="ticker">${esc(cur.ticker)} · ${esc(cur.name)}</div>
+            <div class="sub">ATR 14d: ${Number(cur.atr_pct_14d||0).toFixed(2)}%</div>
+          </div>
+          <div class="mono" style="font-size:18px;font-weight:800;">$${Number(cur.last_price||0).toFixed(2)}</div>
+        </div>
+        <div class="chips">
+          ${["5m","1h","1d"].map((tf) => `
+            <button class="chip ${STATE.chartTf === tf ? "active" : ""}"
+              onclick="STATE.chartTf='${tf}';render();loadCandles('${esc(cur.ticker)}','${tf}');">${tf.toUpperCase()}</button>
+          `).join("")}
+        </div>
+        <canvas id="priceChart" class="chart"></canvas>
+      </div>
+    ` : ""}
+    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin:10px 0 8px;">PREDICCIONES ACTIVAS DE ${esc(STATE.selectedTicker)} (${preds.length})</div>
+    ${preds.length ? preds.map(renderPredCard).join("") : `<div class="card sub">Sin predicciones activas para ${esc(STATE.selectedTicker)} en este momento.</div>`}
+  `;
+}
+
+function drawChart() {
+  const cv = document.getElementById("priceChart");
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 340, h = cv.clientHeight || 210;
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const key = `${STATE.selectedTicker}_${STATE.chartTf}`;
+  const candles = STATE.candlesByTicker[key] || [];
+  if (candles.length < 2) {
+    ctx.fillStyle = "#8e96a4";
+    ctx.font = "12px -apple-system, sans-serif";
+    ctx.fillText("Cargando velas desde Supabase...", 14, h / 2);
+    return;
+  }
+
+  const closes = candles.map((c) => Number(c.close || 0));
+  const minP = Math.min(...closes), maxP = Math.max(...closes);
+  const span = Math.max(0.0001, maxP - minP);
+  const padL = 10, padR = 52, padT = 16, padB = 22;
+  const pw = w - padL - padR, ph = h - padT - padB;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = padT + (ph * i) / 3;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    const val = maxP - (span * i) / 3;
+    ctx.fillStyle = "#8e96a4"; ctx.font = "10px ui-monospace, monospace";
+    ctx.fillText("$" + val.toFixed(2), w - padR + 5, y + 3);
+  }
+
+  ctx.strokeStyle = "#3dbdf9";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  candles.forEach((c, idx) => {
+    const x = padL + (pw * idx) / (candles.length - 1);
+    const y = padT + ph - ((Number(c.close || 0) - minP) / span) * ph;
+    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Banderas de noticias dentro del rango de fechas
+  const t0 = new Date(candles[0].ts_utc).getTime();
+  const t1 = new Date(candles[candles.length - 1].ts_utc).getTime();
+  const aNews = STATE.news.filter((n) => n.ticker === STATE.selectedTicker);
+  aNews.slice(0, 12).forEach((n) => {
+    const nt = new Date(n.published_at).getTime();
+    if (isNaN(nt) || nt < t0 || nt > t1) return;
+    let bestIdx = 0, bestDiff = Infinity;
+    candles.forEach((c, i) => {
+      const df = Math.abs(new Date(c.ts_utc).getTime() - nt);
+      if (df < bestDiff) { bestDiff = df; bestIdx = i; }
+    });
+    const x = padL + (pw * bestIdx) / (candles.length - 1);
+    const y = padT + ph - ((Number(candles[bestIdx].close || 0) - minP) / span) * ph;
+    ctx.fillStyle = n.traffic_light === "green" ? "#30d158" : (n.traffic_light === "red" ? "#ff453a" : "#ffd60a");
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+
+function renderTracking() {
+  const active = STATE.predictions.filter((p) => p.status === "active");
+  const closed = STATE.predictions.filter((p) => p.status === "hit" || p.status === "miss");
+  const hits = closed.filter((p) => p.status === "hit").length;
+  const acc = closed.length ? ((hits / closed.length) * 100).toFixed(0) + "%" : "—";
+
+  let list = active;
+  if (STATE.trackFilter === "watch") list = active.filter((p) => p.in_watchlist);
+  else if (STATE.trackFilter === "candles") list = active.filter((p) => String(p.engine_type).startsWith("candle_"));
+  else if (STATE.trackFilter === "macro") list = active.filter((p) => String(p.engine_type).startsWith("macro_"));
+
+  return `
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-val" style="color:var(--cyan);">${active.length}</div><div class="sub">Activas</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green);">${active.filter((p)=>p.in_watchlist).length}</div><div class="sub">En Seguimiento</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--yellow);">${acc}</div><div class="sub">Precisión (${closed.length})</div></div>
+    </div>
+    <div class="chips">
+      <button class="chip ${STATE.trackFilter==="all"?"active":""}" onclick="STATE.trackFilter='all';render();">Todas (${active.length})</button>
+      <button class="chip ${STATE.trackFilter==="watch"?"active":""}" onclick="STATE.trackFilter='watch';render();">★ Seguimiento</button>
+      <button class="chip ${STATE.trackFilter==="candles"?"active":""}" onclick="STATE.trackFilter='candles';render();">Velas</button>
+      <button class="chip ${STATE.trackFilter==="macro"?"active":""}" onclick="STATE.trackFilter='macro';render();">Macro</button>
+    </div>
+    ${list.length ? list.map(renderPredCard).join("") : `<div class="card sub">No hay tarjetas en este filtro ahorita.</div>`}
+  `;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (STATE.tab === "watchlist") app.innerHTML = renderWatchlist();
+  else if (STATE.tab === "heatmap") app.innerHTML = renderHeatmap();
+  else if (STATE.tab === "search") { app.innerHTML = renderSearch(); drawChart(); }
+  else app.innerHTML = renderTracking();
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { loadAll(false); checkRemoteVersion(false); }
+});
+loadAll(false);
+checkRemoteVersion(false);
+setInterval(() => loadAll(false), 20000);
+setInterval(() => checkRemoteVersion(false), 60000);
+</script>
+</body>
+</html>
