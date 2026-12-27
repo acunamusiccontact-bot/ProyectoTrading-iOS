@@ -15,6 +15,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.2.1",
+          "buildVersion": "3",
+          "date": "2026-12-27T07:07:13Z",
+          "localizedDescription": "v0.2.1: Indicador discreto de versión (v.X.Y.Z) arriba a la derecha en Watchlist en verde cuando está al día con GitHub y con aviso/botón Actualizar cuando hay versión nueva.",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.2.1/ProyectoTrading_v0.2.1.ipa",
+          "size": 623629,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.0",
           "buildVersion": "2",
           "date": "2026-12-27T06:50:59Z",
