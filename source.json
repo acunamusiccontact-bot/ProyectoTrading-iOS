@@ -15,6 +15,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.2.2",
+          "buildVersion": "4",
+          "date": "2026-12-28T22:51:09Z",
+          "localizedDescription": "v0.2.2: Seguimiento ultra-fluido con menús desplegables por empresa y predicción (LazyVStack) + nueva pestaña Rendimiento (Paper Trading $100 USD por día, semana, mes, motor y sector).",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.2.2/ProyectoTrading_v0.2.2.ipa",
+          "size": 760076,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.1",
           "buildVersion": "3",
           "date": "2026-12-27T07:07:13Z",
