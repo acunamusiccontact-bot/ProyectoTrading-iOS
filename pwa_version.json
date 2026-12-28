@@ -1,5 +1,5 @@
 {
-  "version": "0.2.4",
-  "notes": "v0.2.4: Clon 1:1 de Swift v0.2.2 (Seguimiento en acordeón de 2 niveles + nueva 5ta pestaña Rendimiento con Paper Trading $100 USD por día, semana y mes).",
-  "updated_at": "2026-12-28T22:54:20Z"
+  "version": "0.2.5",
+  "notes": "v0.2.5: Clon 1:1 de Swift v0.2.3 (Rotación de Capital sin Mapa de Calor, Seguimiento en acordeón con límite de 24h en cerradas y pestaña Rendimiento $100 USD).",
+  "updated_at": "2026-12-28T23:24:35Z"
 }

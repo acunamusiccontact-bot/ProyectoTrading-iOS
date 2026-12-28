@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.4" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.4" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.4" />
+  <link rel="manifest" href="./manifest.json?v=0.2.5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.5" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.5" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1245,7 +1245,7 @@
       gap: 6px;
     }
     .pred-mini-btn.open { background: rgba(33, 41, 56, 0.85); }
-    .ios-seg.four { grid-template-columns: repeat(4, 1fr); }
+    .ios-seg.four { grid-template-columns: repeat(5, 1fr); }
     .mini-metric-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1288,14 +1288,14 @@
       <div id="page-root"></div>
     </main>
 
-    <nav class="tabbar" aria-label="Navegación principal">
+        <nav class="tabbar" aria-label="Navegación principal">
       <button class="tab-btn active" data-tab="watchlist">
         <span class="tab-ico" id="ico-tab-watchlist"></span>
         <span class="tab-lbl">Watchlist</span>
       </button>
-      <button class="tab-btn" data-tab="heatmap">
-        <span class="tab-ico" id="ico-tab-heatmap"></span>
-        <span class="tab-lbl">Mapa Calor</span>
+      <button class="tab-btn" data-tab="rotation">
+        <span class="tab-ico" id="ico-tab-rotation"></span>
+        <span class="tab-lbl">Rotación</span>
       </button>
       <button class="tab-btn" data-tab="search">
         <span class="tab-ico" id="ico-tab-search"></span>
@@ -1327,7 +1327,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.4";
+const APP_VERSION = "0.2.5";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -1369,13 +1369,15 @@ const SF = {
   arrowDownCircle: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 9.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.4l2.3 2.3V7a1 1 0 1 1 2 0v4.6z"/></svg>`,
   arrowDownApp: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M12 7v8m0 0l-3.2-3.2M12 15l3.2-3.2" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   rendimiento: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="6.5" rx="0.8" fill="currentColor" stroke="none"/><rect x="10.25" y="7" width="3.5" height="10.5" rx="0.8" fill="currentColor" stroke="none"/><rect x="15.5" y="3.5" width="3.5" height="14" rx="0.8" fill="currentColor" stroke="none"/></svg>`,
+  rotation: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l-4-4 4-4"/><path d="M3 12h18"/><path d="M17 8l4 4-4 4"/></svg>`,
   refresh: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`,
 };
 
 document.getElementById("ico-tab-watchlist").innerHTML = SF.watchlist;
-document.getElementById("ico-tab-heatmap").innerHTML = SF.heatmap;
+document.getElementById("ico-tab-rotation").innerHTML = SF.rotation;
 document.getElementById("ico-tab-search").innerHTML = SF.search;
 document.getElementById("ico-tab-seguimiento").innerHTML = SF.bookmarkFill;
+document.getElementById("ico-tab-rendimiento").innerHTML = SF.rendimiento;
 document.getElementById("ico-tab-rendimiento").innerHTML = SF.rendimiento;
 
 /* ====== Presets exactos de Models.swift ====== */
@@ -2157,8 +2159,8 @@ function renderNav() {
   if (state.tab === "watchlist") {
     navTitle.textContent = "Watchlist";
     navRight.innerHTML = renderVersionBadge();
-  } else if (state.tab === "heatmap") {
-    navTitle.textContent = "Mapa de Calor";
+  } else if (state.tab === "rotation") {
+    navTitle.textContent = "Rotación de Capital";
     navRight.innerHTML = "";
   } else if (state.tab === "search") {
     navTitle.textContent = "Búsqueda y Análisis";
@@ -2279,42 +2281,11 @@ function renderAssetDetailView(ticker) {
   </div>`;
 }
 
-function renderHeatmapTab() {
-  const sliderPct = Math.round(((state.hmSlider - 0.1) / 0.9) * 100);
-  const matching = state.hmSelectedTicker
-    ? state.reactions.filter(r => r.falling_ticker === state.hmSelectedTicker || r.rising_ticker === state.hmSelectedTicker)
-    : state.reactions;
-  const listToShow = matching.length ? matching : state.reactions;
-
-  return `<div class="large-title-wrap"><h1 class="large-title">Mapa de Calor</h1></div>
+function renderRotationTab() {
+  const listToShow = state.reactions || [];
+  return `<div class="large-title-wrap"><h1 class="large-title">Rotación de Capital</h1></div>
   <div class="page-pad">
-    <div class="hscroll gap6">
-      ${HEATMAP_WINDOWS.map(w => `<button class="hm-win-btn ${state.hmWindow === w ? "active" : ""}" onclick="selectHmWindow('${w}')">${w}</button>`).join("")}
-    </div>
-
-    <div class="card-12 col-gap4">
-      <div class="row-between">
-        <span class="c-cyan" style="font-size:11px;font-weight:700;">TIMELINE DEL FLUJO (${esc(state.hmWindow)})</span>
-        <span id="hm-slider-lbl" class="sec" style="font-size:11px;font-weight:700;">${state.hmSlider >= 0.99 ? "AHORA (EN VIVO)" : Math.round(state.hmSlider * 100) + "% del historial"}</span>
-      </div>
-      <input type="range" class="ios-slider" min="0.1" max="1.0" step="0.01" value="${state.hmSlider}" style="--val:${sliderPct}%;" oninput="onHmSliderInput(this)" onchange="onHmSliderCommit(this)" />
-    </div>
-
-    <div class="hm-grid">
-      ${state.assets.map(a => {
-        const chg = state.heatmapChanges[a.ticker] ?? Number(a.change_pct_1d ?? 0);
-        const intensity = Math.min(0.85, Math.max(0.22, Math.abs(chg) / 4.5));
-        const bg = chg >= 0 ? `rgba(33, 212, 140, ${intensity.toFixed(2)})` : `rgba(245, 74, 107, ${intensity.toFixed(2)})`;
-        const isSel = state.hmSelectedTicker === a.ticker;
-        return `<button class="hm-tile ${isSel ? "selected" : ""}" style="background:${bg};" onclick="selectHmTicker('${esc(a.ticker)}')">
-          <span class="hm-t-tk">${esc(a.ticker)}</span>
-          <span class="hm-t-chg">${fmtSigned(chg, 2)}%</span>
-          <span class="hm-t-px">$${fmtNum(a.last_price ?? 0, 1)}</span>
-        </button>`;
-      }).join("")}
-    </div>
-
-    <div class="c-cyan" style="font-size:12px;font-weight:700;padding-top:4px;">ACCIÓN → REACCIÓN (ROTACIÓN DE CAPITAL)</div>
+    <div class="c-cyan" style="font-size:12px;font-weight:700;">ACCIÓN → REACCIÓN (ROTACIÓN DE CAPITAL)</div>
     ${listToShow.length ? listToShow.map(rc => {
       const trId = registerTrace({
         title: `${rc.falling_ticker || "?"} → ${rc.rising_ticker || "?"}`,
@@ -2325,7 +2296,7 @@ function renderHeatmapTab() {
         trace: rc.traceability,
         extraNote: null,
       });
-      return `<div class="card col-gap10">
+      return `<div class="card col-gap10" style="border:1px solid var(--border);">
         <div class="row-between">
           ${rc.correlation_broken
             ? `<span class="row-gap c-yellow" style="font-size:11px;font-weight:700;">${SF.warn}<span>CORRELACIÓN HISTÓRICA ROTA</span></span>`
@@ -2346,11 +2317,14 @@ function renderHeatmapTab() {
           </div>
         </div>
         ${renderDualLanguage(rc.explanation_tech, rc.explanation_plain_es, [], `ar_${rc.id}`)}
-        ${rc.cross_category_slug && rc.cross_category_slug !== "tecnologia_ia"
-          ? `<button class="row-gap c-cyan" style="font-size:12px;font-weight:700;" onclick="showToast('Sector cruzado: ${esc(rc.cross_category_slug)} (se habilita tras validar Piloto Tech)')">${SF.link}<span>Ver sector relacionado: ${esc(rc.cross_category_slug)}</span></button>`
+        ${rc.cross_category_slug
+          ? `<div class="row-gap c-cyan" style="font-size:12px;font-weight:700;">${SF.link}<span>Cruce sectorial: ${esc(rc.cross_category_slug)}</span></div>`
           : ""}
       </div>`;
-    }).join("") : `<div class="sec" style="font-size:12px;">Aún calculando pares de rotación de capital...</div>`}
+    }).join("") : `<div class="empty-card">
+      ${SF.rotation}
+      <div style="font-size:12px;">Aún calculando pares de rotación de capital entre categorías...</div>
+    </div>`}
   </div>`;
 }
 
@@ -2441,6 +2415,13 @@ function renderSearchTab() {
   </div>`;
 }
 
+function isVisibleInSeguimiento(p) {
+  if (!p || p.status === "invalidated") return false;
+  if (p.status === "active") return true;
+  const exp = parseDate(p.expires_at);
+  if (!exp) return false;
+  return (Date.now() - exp.getTime()) <= 86400000;
+}
 function toggleSegTicker(tk) {
   state.expandedTickers[tk] = !state.expandedTickers[tk];
   render();
@@ -2483,41 +2464,36 @@ function togglePerfBreakdown() {
 function getPaperBucket(dateObj, mode) {
   const monthsShort = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const monthsLong = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-  const y = dateObj.getFullYear();
-  const m = dateObj.getMonth();
-  const d = dateObj.getDate();
+  const y = dateObj.getFullYear(), m = dateObj.getMonth(), d = dateObj.getDate();
   if (mode === "month") {
-    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
-    return { key, title: `${monthsLong[m]} ${y}` };
+    return { key: `${y}-${String(m + 1).padStart(2, "0")}`, title: `${monthsLong[m]} ${y}` };
   }
   if (mode === "week") {
     const tmp = new Date(y, m, d);
-    const dayIdx = (tmp.getDay() + 6) % 7;
-    tmp.setDate(tmp.getDate() - dayIdx);
+    tmp.setDate(tmp.getDate() - ((tmp.getDay() + 6) % 7));
     const sy = tmp.getFullYear(), sm = tmp.getMonth(), sd = tmp.getDate();
-    const key = `${sy}-${String(sm + 1).padStart(2, "0")}-${String(sd).padStart(2, "0")}`;
-    return { key, title: `Semana del ${String(sd).padStart(2, "0")} ${monthsShort[sm]}` };
+    return { key: `${sy}-${String(sm + 1).padStart(2, "0")}-${String(sd).padStart(2, "0")}`, title: `Semana del ${String(sd).padStart(2, "0")} ${monthsShort[sm]}` };
   }
-  const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-  return { key, title: `${String(d).padStart(2, "0")} ${monthsShort[m]} ${y}` };
+  return { key: `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, title: `${String(d).padStart(2, "0")} ${monthsShort[m]} ${y}` };
 }
 
 function renderSeguimientoTab() {
-  const clean = state.predictions.filter(p => p.status !== "invalidated");
-  const evaluated = state.predictions.filter(p => p.status === "hit" || p.status === "miss");
-  const hits = evaluated.filter(p => p.status === "hit").length;
-  const accuracyPct = evaluated.length ? (hits / evaluated.length) * 100.0 : 0;
+  const visiblePool = state.predictions.filter(isVisibleInSeguimiento);
+  const recentEvaluated = visiblePool.filter(p => p.status === "hit" || p.status === "miss");
+  const allEvaluated = state.predictions.filter(p => p.status === "hit" || p.status === "miss");
+  const hits = allEvaluated.filter(p => p.status === "hit").length;
+  const accuracyPct = allEvaluated.length ? (hits / allEvaluated.length) * 100.0 : 0;
 
   const speedStats = ENGINE_FILTERS.filter(f => f.id !== "all").map(f => {
-    const sub = evaluated.filter(p => p.engine_type === f.id);
+    const sub = allEvaluated.filter(p => p.engine_type === f.id);
     if (!sub.length) return null;
     const h = sub.filter(p => p.status === "hit").length;
     return { id: f.id, label: f.label, hits: h, total: sub.length, pct: (h / sub.length) * 100.0 };
   }).filter(Boolean).sort((a, b) => (b.pct !== a.pct ? b.pct - a.pct : b.total - a.total));
 
   const modeFiltered = state.filterMode === 0
-    ? clean.filter(p => p.in_watchlist)
-    : (state.filterMode === 2 ? evaluated : clean);
+    ? visiblePool.filter(p => p.in_watchlist)
+    : (state.filterMode === 2 ? recentEvaluated : visiblePool);
 
   const visible = (state.selectedSpeed === "all"
     ? modeFiltered
@@ -2551,11 +2527,11 @@ function renderSeguimientoTab() {
   const best = speedStats[0] || null;
   let emptyMsg = "Sin predicciones activas todavía.";
   if (state.selectedSpeed !== "all") {
-    emptyMsg = `Sin señales de ${engineShortLabel(state.selectedSpeed)} en esta vista todavía. Las velas intradía (5m–4h) se disparan en vivo cuando abre la bolsa (lunes 8:30 AM).`;
+    emptyMsg = `Sin señales de ${engineShortLabel(state.selectedSpeed)} en esta vista todavía. Las velas intradía (5m–4h) se disparan en vivo cuando abre la bolsa (lunes–viernes 8:30 AM).`;
   } else if (state.filterMode === 0) {
     emptyMsg = "Aún no guardan predicciones en espejo. Entra a 'Todas' y toca 'Guardar en seguimiento'.";
   } else if (state.filterMode === 2) {
-    emptyMsg = "El historial está en 0 porque todavía no vence ninguna predicción con mercado abierto.";
+    emptyMsg = "Sin cierres en las últimas 24 horas. El acumulado histórico se consulta en la pestaña Rendimiento.";
   }
 
   return `<div class="large-title-wrap"><h1 class="large-title">Seguimiento</h1></div>
@@ -2563,15 +2539,15 @@ function renderSeguimientoTab() {
     <div class="stat-grid">
       <div class="stat-box">
         <span class="stat-t">PRECISIÓN</span>
-        <span class="stat-v" style="color:${accuracyPct >= 80 ? "var(--green)" : "var(--cyan)"};">${evaluated.length ? Math.round(accuracyPct) + "%" : "—"}</span>
+        <span class="stat-v" style="color:${accuracyPct >= 80 ? "var(--green)" : "var(--cyan)"};">${allEvaluated.length ? Math.round(accuracyPct) + "%" : "—"}</span>
       </div>
       <div class="stat-box">
         <span class="stat-t">ACIERTOS</span>
-        <span class="stat-v c-green">${hits}/${evaluated.length}</span>
+        <span class="stat-v c-green">${hits}/${allEvaluated.length}</span>
       </div>
       <div class="stat-box">
         <span class="stat-t">EN ESPEJO</span>
-        <span class="stat-v c-yellow">${clean.filter(p => p.in_watchlist).length}</span>
+        <span class="stat-v c-yellow">${visiblePool.filter(p => p.in_watchlist).length}</span>
       </div>
     </div>
 
@@ -2589,8 +2565,8 @@ function renderSeguimientoTab() {
 
     <div class="ios-seg">
       <button class="ios-seg-btn ${state.filterMode === 0 ? "active" : ""}" onclick="setFilterMode(0)">Seguimiento</button>
-      <button class="ios-seg-btn ${state.filterMode === 1 ? "active" : ""}" onclick="setFilterMode(1)">Todas (${clean.length})</button>
-      <button class="ios-seg-btn ${state.filterMode === 2 ? "active" : ""}" onclick="setFilterMode(2)">Historial (${evaluated.length})</button>
+      <button class="ios-seg-btn ${state.filterMode === 1 ? "active" : ""}" onclick="setFilterMode(1)">Todas (${visiblePool.length})</button>
+      <button class="ios-seg-btn ${state.filterMode === 2 ? "active" : ""}" onclick="setFilterMode(2)">24h (${recentEvaluated.length})</button>
     </div>
 
     <div class="hscroll gap6">
@@ -2606,8 +2582,8 @@ function renderSeguimientoTab() {
 
     ${groups.length ? `
       <div class="row-between">
-        <span class="sec" style="font-size:11px;font-weight:700;">${groups.length} empresas · ${visible.length} predicciones</span>
-        ${hasExpanded ? `<button class="c-cyan" style="font-size:11px;font-weight:700;" onclick="collapseAllSeg()">Contraer todo</button>` : ""}
+        <span class="sec" style="font-size:11px;font-weight:700;">${groups.length} empresas · ${visible.length} señales (cerradas máx. 24h)</span>
+        ${hasExpanded ? `<button class="c-cyan" style="font-size:11px;font-weight:700;" onclick="collapseAllSeg()">Contraer</button>` : ""}
       </div>
       ${groups.map(grp => {
         const isOpen = Boolean(state.expandedTickers[grp.ticker]);
@@ -2643,10 +2619,8 @@ function renderSeguimientoTab() {
                 title: `Predicción ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
                 trafficLight: p.status === "miss" ? "red" : (p.uncertainty_flag ? "yellow" : "green"),
                 sourceName: engineBadgeTitle(p.engine_type),
-                sourceUrl: null,
-                bias: null,
-                trace: p.traceability,
-                extraNote: p.autopsy_note,
+                sourceUrl: null, bias: null,
+                trace: p.traceability, extraNote: p.autopsy_note,
               });
               detailHtml = renderPredictionSummaryCard(p, trId) +
                 (p.autopsy_note ? `<div style="font-size:12px;color:${p.status === "hit" ? "var(--green)" : "var(--red)"};padding:10px;border-radius:8px;background:rgba(10,13,20,0.7);">${esc(p.autopsy_note)}</div>` : "");
@@ -2696,15 +2670,7 @@ function renderRendimientoTab() {
       const adj = p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
       const endValue = 100.0 * (1.0 + adj / 100.0);
       const dt = parseDate(p.expires_at) || parseDate(p.created_at) || new Date();
-      return {
-        pred: p,
-        cat: catMap[p.ticker] || "tecnologia_ia",
-        date: dt,
-        adjRet: adj,
-        endValue,
-        pnl: endValue - 100.0,
-        isHit: p.status === "hit",
-      };
+      return { pred: p, cat: catMap[p.ticker] || "tecnologia_ia", date: dt, adjRet: adj, endValue, pnl: endValue - 100.0, isHit: p.status === "hit" };
     })
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -2873,17 +2839,15 @@ function renderRendimientoTab() {
             title: `Paper Trading ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
             trafficLight: t.isHit ? "green" : "red",
             sourceName: engineBadgeTitle(p.engine_type),
-            sourceUrl: null,
-            bias: null,
-            trace: p.traceability,
-            extraNote: p.autopsy_note,
+            sourceUrl: null, bias: null,
+            trace: p.traceability, extraNote: p.autopsy_note,
           });
           return `<div class="trade-row">
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
               <div class="row-gap" style="gap:5px;flex-wrap:wrap;">
                 <span style="font-size:15px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
                 <span style="font-size:10px;font-weight:700;color:var(--cyan);padding:2px 5px;border-radius:5px;background:rgba(61,189,249,0.14);">${esc(engineShortLabel(p.engine_type))}</span>
-                <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction == "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
+                <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction === "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
                 <span style="font-size:9px;font-weight:700;color:${t.isHit ? "var(--green)" : "var(--red)"};padding:2px 5px;border-radius:4px;background:${t.isHit ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">${t.isHit ? "GANÓ" : "PERDIÓ"}</span>
               </div>
               <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · $100 → $${fmtNum(t.endValue, 2)}</div>
@@ -2913,7 +2877,7 @@ function render() {
 
   const root = document.getElementById("page-root");
   if (state.tab === "watchlist") root.innerHTML = renderWatchlistTab();
-  else if (state.tab === "heatmap") root.innerHTML = renderHeatmapTab();
+  else if (state.tab === "rotation") root.innerHTML = renderRotationTab();
   else if (state.tab === "search") root.innerHTML = renderSearchTab();
   else if (state.tab === "rendimiento") root.innerHTML = renderRendimientoTab();
   else root.innerHTML = renderSeguimientoTab();
