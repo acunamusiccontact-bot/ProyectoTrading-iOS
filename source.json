@@ -15,6 +15,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.2.3",
+          "buildVersion": "5",
+          "date": "2026-12-28T23:24:33Z",
+          "localizedDescription": "v0.2.3: Pestaña Rotación de Capital (sin Mapa de Calor), Seguimiento fluido con acordeón de 2 niveles y límite de 24h en cerradas, nueva pestaña Rendimiento ($100 USD) y memoria interna de aprendizaje.",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.2.3/ProyectoTrading_v0.2.3.ipa",
+          "size": 736042,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.2",
           "buildVersion": "4",
           "date": "2026-12-28T22:51:09Z",
