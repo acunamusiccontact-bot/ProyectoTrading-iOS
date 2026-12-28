@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.5" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.5" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.5" />
+  <link rel="manifest" href="./manifest.json?v=0.2.6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.6" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1268,6 +1268,28 @@
       background: rgba(33, 41, 56, 0.55);
     }
 
+  
+    .fee-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fee-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(10, 13, 20, 0.55);
+      border: 1px solid var(--border);
+      color: var(--secondary);
+    }
+    .fee-pill.active {
+      background: rgba(61, 189, 249, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
   </style>
 </head>
 <body>
@@ -1327,7 +1349,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.5";
+const APP_VERSION = "0.2.6";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -1484,6 +1506,7 @@ const state = {
   perfGroupBy: "day",
   perfToggledPeriods: {},
   perfShowBreakdown: false,
+  perfFeePct: 0.15,
   // Inline UI states
   glossarySel: {},
   relExpanded: {},
@@ -2659,18 +2682,41 @@ function renderSeguimientoTab() {
   </div>`;
 }
 
+function setPerfFee(pct) {
+  state.perfFeePct = Number(pct);
+  render();
+}
+
 function renderRendimientoTab() {
   const catMap = {};
   for (const a of state.assets) catMap[a.ticker] = a.category_slug || "tecnologia_ia";
+  const feePct = Number(state.perfFeePct ?? 0.15);
 
   const allTrades = state.predictions
     .filter(p => p.status === "hit" || p.status === "miss")
     .map(p => {
       const raw = Number(p.simulated_return_pct ?? 0);
       const adj = p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
-      const endValue = 100.0 * (1.0 + adj / 100.0);
+      const grossEnd = 100.0 * (1.0 + adj / 100.0);
+      const grossPnl = grossEnd - 100.0;
+      const feeUsd = 100.0 * (feePct / 100.0);
+      const netEnd = grossEnd - feeUsd;
+      const netPnl = grossPnl - feeUsd;
+      const netRet = adj - feePct;
       const dt = parseDate(p.expires_at) || parseDate(p.created_at) || new Date();
-      return { pred: p, cat: catMap[p.ticker] || "tecnologia_ia", date: dt, adjRet: adj, endValue, pnl: endValue - 100.0, isHit: p.status === "hit" };
+      return {
+        pred: p,
+        cat: catMap[p.ticker] || "tecnologia_ia",
+        date: dt,
+        adjRet: adj,
+        netRet,
+        grossEnd,
+        grossPnl,
+        feeUsd,
+        netEnd,
+        netPnl,
+        isHit: p.status === "hit",
+      };
     })
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -2689,27 +2735,35 @@ function renderRendimientoTab() {
   });
 
   const invested = visible.length * 100.0;
-  const finalVal = visible.reduce((s, t) => s + t.endValue, 0);
-  const pnl = finalVal - invested;
-  const roi = invested > 0 ? (pnl / invested) * 100.0 : 0;
+  const grossFinal = visible.reduce((s, t) => s + t.grossEnd, 0);
+  const grossPnl = grossFinal - invested;
+  const grossRoi = invested > 0 ? (grossPnl / invested) * 100.0 : 0;
+  const totalFee = visible.reduce((s, t) => s + t.feeUsd, 0);
+  const netFinal = grossFinal - totalFee;
+  const netPnl = grossPnl - totalFee;
+  const netRoi = invested > 0 ? (netPnl / invested) * 100.0 : 0;
+
   const wins = visible.filter(t => t.isHit).length;
   const winRate = visible.length ? (wins / visible.length) * 100.0 : 0;
-  const isPos = pnl >= 0;
-  const accent = isPos ? "var(--green)" : "var(--red)";
+  const isNetPos = netPnl >= 0;
+  const netAccent = isNetPos ? "var(--green)" : "var(--red)";
+  const grossAccent = grossPnl >= 0 ? "var(--green)" : "var(--red)";
 
   let bestTrade = null, worstTrade = null;
   for (const t of visible) {
-    if (!bestTrade || t.pnl > bestTrade.pnl) bestTrade = t;
-    if (!worstTrade || t.pnl < worstTrade.pnl) worstTrade = t;
+    if (!bestTrade || t.netPnl > bestTrade.netPnl) bestTrade = t;
+    if (!worstTrade || t.netPnl < worstTrade.netPnl) worstTrade = t;
   }
 
   const breakdown = ENGINE_FILTERS.filter(f => f.id !== "all").map(f => {
     const sub = visible.filter(t => t.pred.engine_type === f.id);
     if (!sub.length) return null;
     const inv = sub.length * 100.0;
-    const fin = sub.reduce((s, t) => s + t.endValue, 0);
+    const gFin = sub.reduce((s, t) => s + t.grossEnd, 0);
+    const fee = sub.reduce((s, t) => s + t.feeUsd, 0);
+    const nFin = gFin - fee;
     const w = sub.filter(t => t.isHit).length;
-    return { id: f.id, label: f.label, count: sub.length, wins: w, inv, fin, pnl: fin - inv };
+    return { id: f.id, label: f.label, count: sub.length, wins: w, inv, grossPnl: gFin - inv, fee, netPnl: nFin - inv };
   }).filter(Boolean);
 
   const periodMap = {};
@@ -2720,45 +2774,92 @@ function renderRendimientoTab() {
   }
   const periods = Object.values(periodMap)
     .map(g => {
-      g.trades.sort((a, b) => b.pnl - a.pnl);
+      g.trades.sort((a, b) => b.netPnl - a.netPnl);
       const inv = g.trades.length * 100.0;
-      const fin = g.trades.reduce((s, t) => s + t.endValue, 0);
-      const pVal = fin - inv;
+      const gFin = g.trades.reduce((s, t) => s + t.grossEnd, 0);
+      const fee = g.trades.reduce((s, t) => s + t.feeUsd, 0);
+      const nFin = gFin - fee;
+      const gPnl = gFin - inv;
+      const nPnl = nFin - inv;
       const w = g.trades.filter(t => t.isHit).length;
-      return { ...g, inv, fin, pnl: pVal, roi: inv > 0 ? (pVal / inv) * 100.0 : 0, wins: w, losses: g.trades.length - w };
+      return {
+        ...g,
+        inv,
+        gFin,
+        nFin,
+        fee,
+        gPnl,
+        nPnl,
+        nRoi: inv > 0 ? (nPnl / inv) * 100.0 : 0,
+        wins: w,
+        losses: g.trades.length - w,
+      };
     })
     .sort((a, b) => b.key.localeCompare(a.key));
 
   const activeCats = state.categories.filter(c => c.active);
+  const feeOptions = [
+    { val: 0.08, label: "0.08% API" },
+    { val: 0.15, label: "0.15% Media" },
+    { val: 0.30, label: "0.30% CFD" },
+  ];
 
   return `<div class="large-title-wrap"><h1 class="large-title">Rendimiento</h1></div>
   <div class="page-pad tight">
     <div class="card-16 col-gap10" style="border:1px solid var(--border);">
       <div class="row-between">
-        <span class="c-cyan" style="font-size:10px;font-weight:700;">PAPER TRADING ($100 USD / SEÑAL)</span>
+        <span class="c-cyan" style="font-size:10px;font-weight:700;">NETO REAL · PAPER TRADING ($100 / SEÑAL)</span>
         <span class="sec" style="font-size:11px;font-weight:700;">${visible.length} cerradas</span>
       </div>
+
       <div style="display:flex;align-items:baseline;gap:10px;">
-        <span class="rounded num" style="font-size:30px;font-weight:700;color:${accent};">${isPos ? "+" : "-"}$${fmtNum(Math.abs(pnl), 2)}</span>
-        <span class="num" style="font-size:14px;font-weight:700;color:${accent};padding:3px 8px;border-radius:7px;background:${isPos ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">(${fmtSigned(roi, 2)}%)</span>
+        <span class="rounded num" style="font-size:30px;font-weight:700;color:${netAccent};">${isNetPos ? "+" : "-"}$${fmtNum(Math.abs(netPnl), 2)}</span>
+        <span class="num" style="font-size:14px;font-weight:700;color:${netAccent};padding:3px 8px;border-radius:7px;background:${isNetPos ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">(${fmtSigned(netRoi, 2)}%)</span>
       </div>
+
+      <div class="mini-metric-grid">
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">BRUTO</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${grossAccent};">${grossPnl >= 0 ? "+" : "-"}$${fmtNum(Math.abs(grossPnl), 2)}</span>
+          <span class="sec num" style="font-size:10px;">${fmtSigned(grossRoi, 2)}%</span>
+        </div>
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">COMISIÓN (${fmtNum(feePct, 2)}%)</span>
+          <span class="num c-yellow" style="font-size:12px;font-weight:700;">-$${fmtNum(totalFee, 2)}</span>
+          <span class="sec num" style="font-size:10px;">$${fmtNum(feePct, 2)}/trade</span>
+        </div>
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">NETO REAL</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${netAccent};">${isNetPos ? "+" : "-"}$${fmtNum(Math.abs(netPnl), 2)}</span>
+          <span class="sec num" style="font-size:10px;">${fmtSigned(netRoi, 2)}%</span>
+        </div>
+      </div>
+
+      <div class="fee-pill-row">
+        <span class="sec" style="font-size:10px;font-weight:700;">Broker ida+vuelta:</span>
+        ${feeOptions.map(opt =>
+          `<button class="fee-pill ${Math.abs(feePct - opt.val) < 0.001 ? "active" : ""}" onclick="setPerfFee(${opt.val})">${opt.label}</button>`
+        ).join("")}
+      </div>
+
       <div class="mini-metric-grid">
         <div class="mini-metric">
           <span class="sec" style="font-size:9px;font-weight:700;">INVERTIDO</span>
           <span class="num" style="font-size:12px;font-weight:700;color:#fff;">$${fmtNum(invested, 0)}</span>
         </div>
         <div class="mini-metric">
-          <span class="sec" style="font-size:9px;font-weight:700;">VALOR FINAL</span>
-          <span class="num" style="font-size:12px;font-weight:700;color:${accent};">$${fmtNum(finalVal, 2)}</span>
+          <span class="sec" style="font-size:9px;font-weight:700;">FINAL NETO</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${netAccent};">$${fmtNum(netFinal, 2)}</span>
         </div>
         <div class="mini-metric">
           <span class="sec" style="font-size:9px;font-weight:700;">PRECISIÓN</span>
           <span class="num" style="font-size:12px;font-weight:700;color:${winRate >= 60 ? "var(--green)" : "var(--yellow)"};">${visible.length ? Math.round(winRate) + "% (" + wins + "/" + visible.length + ")" : "—"}</span>
         </div>
       </div>
+
       ${bestTrade && worstTrade ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="padding:5px 8px;border-radius:8px;background:rgba(33,212,140,0.12);font-size:11px;font-weight:700;color:var(--green);" class="num">▲ Mejor: ${esc(bestTrade.pred.ticker)} ${fmtSigned(bestTrade.pnl, 2)} USD</div>
-        <div style="padding:5px 8px;border-radius:8px;background:rgba(245,74,107,0.12);font-size:11px;font-weight:700;color:var(--red);" class="num">▼ Peor: ${esc(worstTrade.pred.ticker)} ${fmtSigned(worstTrade.pnl, 2)} USD</div>
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(33,212,140,0.12);font-size:11px;font-weight:700;color:var(--green);" class="num">▲ Mejor neto: ${esc(bestTrade.pred.ticker)} ${fmtSigned(bestTrade.netPnl, 2)}</div>
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(245,74,107,0.12);font-size:11px;font-weight:700;color:var(--red);" class="num">▼ Peor neto: ${esc(worstTrade.pred.ticker)} ${fmtSigned(worstTrade.netPnl, 2)}</div>
       </div>` : ""}
     </div>
 
@@ -2791,17 +2892,17 @@ function renderRendimientoTab() {
         <span class="sec" style="display:inline-flex;">${state.perfShowBreakdown ? SF.chevUp : SF.chevDown}</span>
       </button>
       ${state.perfShowBreakdown ? breakdown.map(st => {
-        const pos = st.pnl >= 0;
-        return `<div class="row-between" style="font-size:12px;padding:3px 0;">
+        const pos = st.netPnl >= 0;
+        return `<div class="row-between" style="font-size:12px;padding:3px 0;gap:6px;">
           <span><strong>${esc(st.label)}</strong> <span class="sec num">${st.wins}/${st.count}</span></span>
-          <span class="num" style="font-size:11px;color:rgba(255,255,255,0.85);">$${fmtNum(st.inv, 0)} → $${fmtNum(st.fin, 2)}</span>
-          <span class="num" style="font-weight:700;color:${pos ? "var(--green)" : "var(--red)"};">${pos ? "+" : "-"}$${fmtNum(Math.abs(st.pnl), 2)}</span>
+          <span class="num sec" style="font-size:10px;">Bruto ${fmtSigned(st.grossPnl, 2)} · Com -$${fmtNum(st.fee, 2)}</span>
+          <span class="num" style="font-weight:700;color:${pos ? "var(--green)" : "var(--red)"};">${pos ? "+" : "-"}$${fmtNum(Math.abs(st.netPnl), 2)}</span>
         </div>`;
       }).join("") : ""}
     </div>` : ""}
 
     <div class="col-gap6">
-      <div class="c-cyan" style="font-size:10px;font-weight:700;">AVANCE POR PERIODO ($100 USD POR SEÑAL)</div>
+      <div class="c-cyan" style="font-size:10px;font-weight:700;">AVANCE POR PERIODO ($100 USD · NETO TRAS ${fmtNum(feePct, 2)}%)</div>
       <div class="ios-seg">
         <button class="ios-seg-btn ${state.perfGroupBy === "day" ? "active" : ""}" onclick="setPerfGroupBy('day')">Por Día</button>
         <button class="ios-seg-btn ${state.perfGroupBy === "week" ? "active" : ""}" onclick="setPerfGroupBy('week')">Por Semana</button>
@@ -2812,7 +2913,7 @@ function renderRendimientoTab() {
     ${periods.length ? periods.map((grp, idx) => {
       const toggled = Boolean(state.perfToggledPeriods[grp.key]);
       const isOpen = idx === 0 ? !toggled : toggled;
-      const pos = grp.pnl >= 0;
+      const pos = grp.nPnl >= 0;
       const col = pos ? "var(--green)" : "var(--red)";
       return `<div class="acc-card ${isOpen ? "open" : ""}">
         <button class="acc-head" onclick="togglePerfPeriod('${esc(grp.key)}')">
@@ -2821,18 +2922,19 @@ function renderRendimientoTab() {
               <span class="c-cyan" style="display:inline-flex;">${SF.calendar}</span>
               <span style="font-size:15px;font-weight:700;color:#fff;">${esc(grp.title)}</span>
             </div>
-            <div class="sec num" style="font-size:11px;">${grp.trades.length} señales · $${fmtNum(grp.inv, 0)} → $${fmtNum(grp.fin, 2)} · ${grp.wins}G / ${grp.losses}P</div>
+            <div class="sec num" style="font-size:11px;">${grp.trades.length} señales · $${fmtNum(grp.inv, 0)} → $${fmtNum(grp.nFin, 2)} · ${grp.wins}G / ${grp.losses}P</div>
+            <div class="sec num" style="font-size:10px;">Bruto: ${fmtSigned(grp.gPnl, 2)} · Com: -$${fmtNum(grp.fee, 2)} · Neto: ${fmtSigned(grp.nPnl, 2)}</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-            <span class="num" style="font-size:15px;font-weight:700;color:${col};">${pos ? "+" : "-"}$${fmtNum(Math.abs(grp.pnl), 2)}</span>
-            <span class="num" style="font-size:11px;font-weight:700;color:${col};padding:1px 6px;border-radius:5px;background:${pos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)"};">${fmtSigned(grp.roi, 2)}%</span>
+            <span class="num" style="font-size:15px;font-weight:700;color:${col};">${pos ? "+" : "-"}$${fmtNum(Math.abs(grp.nPnl), 2)}</span>
+            <span class="num" style="font-size:11px;font-weight:700;color:${col};padding:1px 6px;border-radius:5px;background:${pos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)"};">${fmtSigned(grp.nRoi, 2)}%</span>
           </div>
           <span style="color:${isOpen ? "var(--cyan)" : "var(--secondary)"};display:inline-flex;">${isOpen ? SF.chevDown : SF.chevRight}</span>
         </button>
 
         ${isOpen ? `<div class="col-gap6">` + grp.trades.map(t => {
           const p = t.pred;
-          const tPos = t.pnl >= 0;
+          const tPos = t.netPnl >= 0;
           const tCol = tPos ? "var(--green)" : "var(--red)";
           const dirTxt = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LAT");
           const trId = registerTrace({
@@ -2850,11 +2952,11 @@ function renderRendimientoTab() {
                 <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction === "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
                 <span style="font-size:9px;font-weight:700;color:${t.isHit ? "var(--green)" : "var(--red)"};padding:2px 5px;border-radius:4px;background:${t.isHit ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">${t.isHit ? "GANÓ" : "PERDIÓ"}</span>
               </div>
-              <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · $100 → $${fmtNum(t.endValue, 2)}</div>
+              <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · Bruto ${fmtSigned(t.grossPnl, 2)} · Com -$${fmtNum(t.feeUsd, 2)}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-              <span class="num" style="font-size:12px;font-weight:700;color:${tCol};">${tPos ? "+" : "-"}$${fmtNum(Math.abs(t.pnl), 2)}</span>
-              <span class="num" style="font-size:11px;color:${tCol};">${fmtSigned(t.adjRet, 2)}%</span>
+              <span class="num" style="font-size:12px;font-weight:700;color:${tCol};">${tPos ? "+" : "-"}$${fmtNum(Math.abs(t.netPnl), 2)}</span>
+              <span class="num" style="font-size:11px;color:${tCol};">${fmtSigned(t.netRet, 2)}%</span>
             </div>
             <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
           </div>`;

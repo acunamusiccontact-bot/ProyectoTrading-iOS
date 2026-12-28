@@ -1,5 +1,5 @@
 {
-  "version": "0.2.5",
-  "notes": "v0.2.5: Clon 1:1 de Swift v0.2.3 (Rotación de Capital sin Mapa de Calor, Seguimiento en acordeón con límite de 24h en cerradas y pestaña Rendimiento $100 USD).",
-  "updated_at": "2026-12-28T23:24:35Z"
+  "version": "0.2.6",
+  "notes": "v0.2.6: Pestaña Rendimiento con Bruto, Comisión/Spread estimado (0.15% por defecto, ajustable 0.08%/0.15%/0.30%) y Neto Real por operación, temporalidad y periodo.",
+  "updated_at": "2026-12-28T23:51:57Z"
 }
