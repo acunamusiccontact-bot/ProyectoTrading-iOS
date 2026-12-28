@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.3" />
+  <link rel="manifest" href="./manifest.json?v=0.2.4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.4" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -980,7 +980,7 @@
       -webkit-backdrop-filter: saturate(180%) blur(24px);
       border-top: 0.5px solid rgba(255, 255, 255, 0.12);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
     .tab-btn {
       display: flex;
@@ -1207,6 +1207,67 @@
       gap: 8px;
       color: var(--secondary);
     }
+  
+    .acc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .acc-card.open { border-color: rgba(61, 189, 249, 0.35); }
+    .acc-head {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .acc-cnt-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(61, 189, 249, 0.16);
+      font-variant-numeric: tabular-nums;
+    }
+    .pred-mini-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(33, 41, 56, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pred-mini-btn.open { background: rgba(33, 41, 56, 0.85); }
+    .ios-seg.four { grid-template-columns: repeat(4, 1fr); }
+    .mini-metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mini-metric {
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(10, 13, 20, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .trade-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px;
+      border-radius: 10px;
+      background: rgba(33, 41, 56, 0.55);
+    }
+
   </style>
 </head>
 <body>
@@ -1244,6 +1305,10 @@
         <span class="tab-ico" id="ico-tab-seguimiento"></span>
         <span class="tab-lbl">Seguimiento</span>
       </button>
+      <button class="tab-btn" data-tab="rendimiento">
+        <span class="tab-ico" id="ico-tab-rendimiento"></span>
+        <span class="tab-lbl">Rendimiento</span>
+      </button>
     </nav>
 
     <div id="toast"></div>
@@ -1262,7 +1327,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.3";
+const APP_VERSION = "0.2.4";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -1303,6 +1368,7 @@ const SF = {
   checkSeal: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.5 1.8 3.1-.3 1.1 2.9 2.7 1.6-.7 3 1.3 2.8-2.2 2.2.3 3.1-3 .8-1.8 2.5-2.9-1-2.9 1-1.8-2.5-3-.8.3-3.1-2.2-2.2 1.3-2.8-.7-3 2.7-1.6 1.1-2.9 3.1.3L12 1.8zm-1.1 13.4l5.4-5.4-1.4-1.4-4 4-1.9-1.9-1.4 1.4 3.3 3.3z"/></svg>`,
   arrowDownCircle: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 9.6l2.3-2.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.4l2.3 2.3V7a1 1 0 1 1 2 0v4.6z"/></svg>`,
   arrowDownApp: `<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="4.5"/><path d="M12 7v8m0 0l-3.2-3.2M12 15l3.2-3.2" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  rendimiento: `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="6.5" rx="0.8" fill="currentColor" stroke="none"/><rect x="10.25" y="7" width="3.5" height="10.5" rx="0.8" fill="currentColor" stroke="none"/><rect x="15.5" y="3.5" width="3.5" height="14" rx="0.8" fill="currentColor" stroke="none"/></svg>`,
   refresh: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>`,
 };
 
@@ -1310,6 +1376,7 @@ document.getElementById("ico-tab-watchlist").innerHTML = SF.watchlist;
 document.getElementById("ico-tab-heatmap").innerHTML = SF.heatmap;
 document.getElementById("ico-tab-search").innerHTML = SF.search;
 document.getElementById("ico-tab-seguimiento").innerHTML = SF.bookmarkFill;
+document.getElementById("ico-tab-rendimiento").innerHTML = SF.rendimiento;
 
 /* ====== Presets exactos de Models.swift ====== */
 const HEATMAP_WINDOWS = ["5m", "1h", "Hoy", "1S", "1M", "1A", "5A"];
@@ -1407,6 +1474,14 @@ const state = {
   // Seguimiento
   filterMode: 1, // 0=Guardadas, 1=Todas, 2=Historial
   selectedSpeed: "all",
+  expandedTickers: {},
+  expandedPredIds: {},
+  perfScope: "all",
+  perfEngine: "all",
+  perfCategory: "all",
+  perfGroupBy: "day",
+  perfToggledPeriods: {},
+  perfShowBreakdown: false,
   // Inline UI states
   glossarySel: {},
   relExpanded: {},
@@ -1542,7 +1617,7 @@ async function refreshAll(silent = false) {
       sbGet("categories?select=*&order=sort_order.asc"),
       sbGet("assets?select=*&order=rank.asc"),
       sbGet("news_items?select=*&order=published_at.desc&limit=140"),
-      sbGet("predictions?select=*&status=neq.invalidated&order=confidence_pct.desc&limit=200"),
+      sbGet("predictions?select=*&status=neq.invalidated&order=confidence_pct.desc&limit=500"),
       sbGet("action_reactions?select=*&order=ts_utc.desc&limit=40"),
       sbGet("source_health?select=*&order=red_strikes.desc"),
     ]);
@@ -2088,6 +2163,9 @@ function renderNav() {
   } else if (state.tab === "search") {
     navTitle.textContent = "Búsqueda y Análisis";
     navRight.innerHTML = "";
+  } else if (state.tab === "rendimiento") {
+    navTitle.textContent = "Rendimiento";
+    navRight.innerHTML = "";
   } else {
     navTitle.textContent = "Seguimiento";
     navRight.innerHTML = `<button class="nav-toolbar-btn" onclick="openLookbackSheet()">${SF.sliders}<span>Ventanas</span></button>`;
@@ -2363,6 +2441,67 @@ function renderSearchTab() {
   </div>`;
 }
 
+function toggleSegTicker(tk) {
+  state.expandedTickers[tk] = !state.expandedTickers[tk];
+  render();
+}
+function toggleSegPred(pid) {
+  state.expandedPredIds[pid] = !state.expandedPredIds[pid];
+  render();
+}
+function collapseAllSeg() {
+  state.expandedTickers = {};
+  state.expandedPredIds = {};
+  render();
+}
+function setPerfScope(s) {
+  state.perfScope = s;
+  state.perfEngine = "all";
+  render();
+}
+function setPerfEngine(e) {
+  state.perfEngine = e;
+  render();
+}
+function setPerfCategory(c) {
+  state.perfCategory = c;
+  render();
+}
+function setPerfGroupBy(g) {
+  state.perfGroupBy = g;
+  render();
+}
+function togglePerfPeriod(key) {
+  state.perfToggledPeriods[key] = !state.perfToggledPeriods[key];
+  render();
+}
+function togglePerfBreakdown() {
+  state.perfShowBreakdown = !state.perfShowBreakdown;
+  render();
+}
+
+function getPaperBucket(dateObj, mode) {
+  const monthsShort = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const monthsLong = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  const y = dateObj.getFullYear();
+  const m = dateObj.getMonth();
+  const d = dateObj.getDate();
+  if (mode === "month") {
+    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+    return { key, title: `${monthsLong[m]} ${y}` };
+  }
+  if (mode === "week") {
+    const tmp = new Date(y, m, d);
+    const dayIdx = (tmp.getDay() + 6) % 7;
+    tmp.setDate(tmp.getDate() - dayIdx);
+    const sy = tmp.getFullYear(), sm = tmp.getMonth(), sd = tmp.getDate();
+    const key = `${sy}-${String(sm + 1).padStart(2, "0")}-${String(sd).padStart(2, "0")}`;
+    return { key, title: `Semana del ${String(sd).padStart(2, "0")} ${monthsShort[sm]}` };
+  }
+  const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  return { key, title: `${String(d).padStart(2, "0")} ${monthsShort[m]} ${y}` };
+}
+
 function renderSeguimientoTab() {
   const clean = state.predictions.filter(p => p.status !== "invalidated");
   const evaluated = state.predictions.filter(p => p.status === "hit" || p.status === "miss");
@@ -2388,6 +2527,27 @@ function renderSeguimientoTab() {
     return (b.confidence_pct || 0) - (a.confidence_pct || 0);
   });
 
+  const nameMap = {};
+  for (const a of state.assets) nameMap[a.ticker] = a.name;
+
+  const groupMap = {};
+  for (const p of visible) {
+    if (!groupMap[p.ticker]) groupMap[p.ticker] = [];
+    groupMap[p.ticker].push(p);
+  }
+  const groups = Object.keys(groupMap).map(tk => {
+    const list = groupMap[tk];
+    return {
+      ticker: tk,
+      name: nameMap[tk] || tk,
+      list,
+      activeCount: list.filter(x => x.status === "active").length,
+      hitCount: list.filter(x => x.status === "hit").length,
+      missCount: list.filter(x => x.status === "miss").length,
+    };
+  }).sort((a, b) => (b.list.length !== a.list.length ? b.list.length - a.list.length : a.ticker.localeCompare(b.ticker)));
+
+  const hasExpanded = Object.values(state.expandedTickers).some(Boolean) || Object.values(state.expandedPredIds).some(Boolean);
   const best = speedStats[0] || null;
   let emptyMsg = "Sin predicciones activas todavía.";
   if (state.selectedSpeed !== "all") {
@@ -2444,29 +2604,301 @@ function renderSeguimientoTab() {
       }).join("")}
     </div>
 
-    ${visible.length ? visible.map(p => {
-      const trId = registerTrace({
-        title: `Predicción ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
-        trafficLight: p.status === "miss" ? "red" : (p.uncertainty_flag ? "yellow" : "green"),
-        sourceName: engineBadgeTitle(p.engine_type),
-        sourceUrl: null,
-        bias: null,
-        trace: p.traceability,
-        extraNote: p.autopsy_note,
-      });
-      return `<div class="pred-outer">
-        <div class="row-gap">
-          <span style="font-size:17px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
-          ${p.status === "hit" || p.status === "miss"
-            ? `<span class="status-badge ${p.status}">${p.status === "hit" ? "ACIERTO" : "FALLO"}</span>`
-            : ""}
-        </div>
-        ${renderPredictionSummaryCard(p, trId)}
-        ${p.autopsy_note ? `<div style="font-size:12px;color:${p.status === "hit" ? "var(--green)" : "var(--red)"};padding:10px;border-radius:8px;background:rgba(10,13,20,0.7);">${esc(p.autopsy_note)}</div>` : ""}
-      </div>`;
-    }).join("") : `<div class="empty-card">
+    ${groups.length ? `
+      <div class="row-between">
+        <span class="sec" style="font-size:11px;font-weight:700;">${groups.length} empresas · ${visible.length} predicciones</span>
+        ${hasExpanded ? `<button class="c-cyan" style="font-size:11px;font-weight:700;" onclick="collapseAllSeg()">Contraer todo</button>` : ""}
+      </div>
+      ${groups.map(grp => {
+        const isOpen = Boolean(state.expandedTickers[grp.ticker]);
+        return `<div class="acc-card ${isOpen ? "open" : ""}">
+          <button class="acc-head" onclick="toggleSegTicker('${esc(grp.ticker)}')">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+              <div class="row-gap" style="min-width:0;">
+                <span style="font-size:17px;font-weight:700;color:#fff;">${esc(grp.ticker)}</span>
+                <span class="sec" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(grp.name)}</span>
+              </div>
+              <div class="row-gap" style="gap:8px;font-size:11px;font-weight:700;">
+                ${grp.activeCount > 0 ? `<span class="c-cyan">${grp.activeCount} activas</span>` : ""}
+                ${grp.hitCount > 0 ? `<span class="c-green">${grp.hitCount} aciertos</span>` : ""}
+                ${grp.missCount > 0 ? `<span class="c-red">${grp.missCount} fallos</span>` : ""}
+              </div>
+            </div>
+            <span class="acc-cnt-pill">${grp.list.length}</span>
+            <span style="color:${isOpen ? "var(--cyan)" : "var(--secondary)"};display:inline-flex;">${isOpen ? SF.chevDown : SF.chevRight}</span>
+          </button>
+
+          ${isOpen ? `<div class="col-gap8" style="padding-top:2px;">` + grp.list.map(p => {
+            const pOpen = Boolean(state.expandedPredIds[p.id]);
+            const isUp = p.direction === "up", isDown = p.direction === "down";
+            const dirCls = isUp ? "dir-up" : (isDown ? "dir-down" : "dir-flat");
+            const dirTxt = isUp ? "SUBE" : (isDown ? "BAJA" : "LATERAL");
+            const conf = Number(p.confidence_pct ?? 0);
+            const confCol = conf >= 85 ? "var(--cyan)" : (conf >= 80 ? "var(--green)" : "var(--yellow)");
+            const adjRet = isDown ? -Number(p.simulated_return_pct ?? 0) : (isUp ? Number(p.simulated_return_pct ?? 0) : 0);
+
+            let detailHtml = "";
+            if (pOpen) {
+              const trId = registerTrace({
+                title: `Predicción ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
+                trafficLight: p.status === "miss" ? "red" : (p.uncertainty_flag ? "yellow" : "green"),
+                sourceName: engineBadgeTitle(p.engine_type),
+                sourceUrl: null,
+                bias: null,
+                trace: p.traceability,
+                extraNote: p.autopsy_note,
+              });
+              detailHtml = renderPredictionSummaryCard(p, trId) +
+                (p.autopsy_note ? `<div style="font-size:12px;color:${p.status === "hit" ? "var(--green)" : "var(--red)"};padding:10px;border-radius:8px;background:rgba(10,13,20,0.7);">${esc(p.autopsy_note)}</div>` : "");
+            }
+
+            return `<div class="col-gap8">
+              <button class="pred-mini-btn ${pOpen ? "open" : ""}" onclick="toggleSegPred('${esc(p.id)}')">
+                <div class="row-gap" style="flex-wrap:wrap;">
+                  <span class="engine-pill" style="padding:3px 7px;">${engineIcon(p.engine_type)}<span>${esc(engineShortLabel(p.engine_type))}</span></span>
+                  <span class="${dirCls}" style="font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;">${dirTxt}</span>
+                  ${p.status === "hit" || p.status === "miss"
+                    ? `<span class="status-badge ${p.status}">${p.status === "hit" ? "ACIERTO" : "FALLO"}</span>`
+                    : (p.in_watchlist ? `<span class="c-yellow" style="display:inline-flex;">${SF.bookmarkFillSm}</span>` : "")}
+                  <span style="flex:1"></span>
+                  <span class="num" style="font-size:11px;font-weight:700;color:${confCol};">${fmtNum(conf, 1)}% (${p.pattern_reps || 0})</span>
+                  <span class="sec" style="display:inline-flex;">${pOpen ? SF.chevUp : SF.chevDown}</span>
+                </div>
+                <div class="row-between">
+                  ${p.target_low != null && p.target_high != null
+                    ? `<span class="num" style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.9);">Rango: $${fmtNum(p.target_low, 2)} – $${fmtNum(p.target_high, 2)}</span>`
+                    : `<span class="num" style="font-size:11px;color:rgba(255,255,255,0.85);">Entrada: $${fmtNum(p.entry_price ?? 0, 2)}</span>`}
+                  ${p.status === "active"
+                    ? `<span class="sec" style="font-size:11px;">Vence: ${esc(countdown(p.expires_at))}</span>`
+                    : `<span class="num" style="font-size:11px;font-weight:700;color:${adjRet >= 0 ? "var(--green)" : "var(--red)"};">${fmtSigned(adjRet, 2)}%</span>`}
+                </div>
+              </button>
+              ${detailHtml}
+            </div>`;
+          }).join("") + `</div>` : ""}
+        </div>`;
+      }).join("")}
+    ` : `<div class="empty-card">
       ${state.filterMode === 2 ? SF.clockLoopLg : SF.bookmarkSlash}
       <div style="font-size:12px;max-width:290px;">${esc(emptyMsg)}</div>
+    </div>`}
+  </div>`;
+}
+
+function renderRendimientoTab() {
+  const catMap = {};
+  for (const a of state.assets) catMap[a.ticker] = a.category_slug || "tecnologia_ia";
+
+  const allTrades = state.predictions
+    .filter(p => p.status === "hit" || p.status === "miss")
+    .map(p => {
+      const raw = Number(p.simulated_return_pct ?? 0);
+      const adj = p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
+      const endValue = 100.0 * (1.0 + adj / 100.0);
+      const dt = parseDate(p.expires_at) || parseDate(p.created_at) || new Date();
+      return {
+        pred: p,
+        cat: catMap[p.ticker] || "tecnologia_ia",
+        date: dt,
+        adjRet: adj,
+        endValue,
+        pnl: endValue - 100.0,
+        isHit: p.status === "hit",
+      };
+    })
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+
+  const scopeFiltered = allTrades.filter(t => {
+    const e = t.pred.engine_type || "";
+    if (state.perfScope === "intraday") return ["candle_5m","candle_15m","candle_1h","candle_4h"].includes(e);
+    if (state.perfScope === "1d") return e === "candle_1d";
+    if (state.perfScope === "macro") return e.startsWith("macro_");
+    return true;
+  });
+
+  const visible = scopeFiltered.filter(t => {
+    const okEng = state.perfEngine === "all" || t.pred.engine_type === state.perfEngine;
+    const okCat = state.perfCategory === "all" || t.cat === state.perfCategory;
+    return okEng && okCat;
+  });
+
+  const invested = visible.length * 100.0;
+  const finalVal = visible.reduce((s, t) => s + t.endValue, 0);
+  const pnl = finalVal - invested;
+  const roi = invested > 0 ? (pnl / invested) * 100.0 : 0;
+  const wins = visible.filter(t => t.isHit).length;
+  const winRate = visible.length ? (wins / visible.length) * 100.0 : 0;
+  const isPos = pnl >= 0;
+  const accent = isPos ? "var(--green)" : "var(--red)";
+
+  let bestTrade = null, worstTrade = null;
+  for (const t of visible) {
+    if (!bestTrade || t.pnl > bestTrade.pnl) bestTrade = t;
+    if (!worstTrade || t.pnl < worstTrade.pnl) worstTrade = t;
+  }
+
+  const breakdown = ENGINE_FILTERS.filter(f => f.id !== "all").map(f => {
+    const sub = visible.filter(t => t.pred.engine_type === f.id);
+    if (!sub.length) return null;
+    const inv = sub.length * 100.0;
+    const fin = sub.reduce((s, t) => s + t.endValue, 0);
+    const w = sub.filter(t => t.isHit).length;
+    return { id: f.id, label: f.label, count: sub.length, wins: w, inv, fin, pnl: fin - inv };
+  }).filter(Boolean);
+
+  const periodMap = {};
+  for (const t of visible) {
+    const b = getPaperBucket(t.date, state.perfGroupBy);
+    if (!periodMap[b.key]) periodMap[b.key] = { key: b.key, title: b.title, trades: [] };
+    periodMap[b.key].trades.push(t);
+  }
+  const periods = Object.values(periodMap)
+    .map(g => {
+      g.trades.sort((a, b) => b.pnl - a.pnl);
+      const inv = g.trades.length * 100.0;
+      const fin = g.trades.reduce((s, t) => s + t.endValue, 0);
+      const pVal = fin - inv;
+      const w = g.trades.filter(t => t.isHit).length;
+      return { ...g, inv, fin, pnl: pVal, roi: inv > 0 ? (pVal / inv) * 100.0 : 0, wins: w, losses: g.trades.length - w };
+    })
+    .sort((a, b) => b.key.localeCompare(a.key));
+
+  const activeCats = state.categories.filter(c => c.active);
+
+  return `<div class="large-title-wrap"><h1 class="large-title">Rendimiento</h1></div>
+  <div class="page-pad tight">
+    <div class="card-16 col-gap10" style="border:1px solid var(--border);">
+      <div class="row-between">
+        <span class="c-cyan" style="font-size:10px;font-weight:700;">PAPER TRADING ($100 USD / SEÑAL)</span>
+        <span class="sec" style="font-size:11px;font-weight:700;">${visible.length} cerradas</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <span class="rounded num" style="font-size:30px;font-weight:700;color:${accent};">${isPos ? "+" : "-"}$${fmtNum(Math.abs(pnl), 2)}</span>
+        <span class="num" style="font-size:14px;font-weight:700;color:${accent};padding:3px 8px;border-radius:7px;background:${isPos ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">(${fmtSigned(roi, 2)}%)</span>
+      </div>
+      <div class="mini-metric-grid">
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">INVERTIDO</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:#fff;">$${fmtNum(invested, 0)}</span>
+        </div>
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">VALOR FINAL</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${accent};">$${fmtNum(finalVal, 2)}</span>
+        </div>
+        <div class="mini-metric">
+          <span class="sec" style="font-size:9px;font-weight:700;">PRECISIÓN</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${winRate >= 60 ? "var(--green)" : "var(--yellow)"};">${visible.length ? Math.round(winRate) + "% (" + wins + "/" + visible.length + ")" : "—"}</span>
+        </div>
+      </div>
+      ${bestTrade && worstTrade ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(33,212,140,0.12);font-size:11px;font-weight:700;color:var(--green);" class="num">▲ Mejor: ${esc(bestTrade.pred.ticker)} ${fmtSigned(bestTrade.pnl, 2)} USD</div>
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(245,74,107,0.12);font-size:11px;font-weight:700;color:var(--red);" class="num">▼ Peor: ${esc(worstTrade.pred.ticker)} ${fmtSigned(worstTrade.pnl, 2)} USD</div>
+      </div>` : ""}
+    </div>
+
+    <div class="ios-seg four">
+      <button class="ios-seg-btn ${state.perfScope === "all" ? "active" : ""}" onclick="setPerfScope('all')">Todas</button>
+      <button class="ios-seg-btn ${state.perfScope === "intraday" ? "active" : ""}" onclick="setPerfScope('intraday')">Intradía</button>
+      <button class="ios-seg-btn ${state.perfScope === "1d" ? "active" : ""}" onclick="setPerfScope('1d')">Velas 1D</button>
+      <button class="ios-seg-btn ${state.perfScope === "macro" ? "active" : ""}" onclick="setPerfScope('macro')">Macro</button>
+    </div>
+
+    <div class="hscroll gap6">
+      ${ENGINE_FILTERS.map(f => {
+        const cnt = f.id === "all" ? scopeFiltered.length : scopeFiltered.filter(t => t.pred.engine_type === f.id).length;
+        const active = state.perfEngine === f.id;
+        return `<button class="spd-chip ${active ? "active" : ""} ${!active && cnt === 0 ? "muted" : ""}" onclick="setPerfEngine('${f.id}')">
+          <span>${esc(f.label)}</span>
+          ${cnt > 0 ? `<span class="spd-cnt">${cnt}</span>` : ""}
+        </button>`;
+      }).join("")}
+    </div>
+
+    <div class="hscroll gap6">
+      <button class="cat-chip ${state.perfCategory === "all" ? "active" : ""}" style="padding:6px 10px;font-size:11px;" onclick="setPerfCategory('all')">Todos los sectores</button>
+      ${activeCats.map(c => `<button class="cat-chip ${state.perfCategory === c.slug ? "active" : ""}" style="padding:6px 10px;font-size:11px;" onclick="setPerfCategory('${esc(c.slug)}')">${esc(c.name)}</button>`).join("")}
+    </div>
+
+    ${breakdown.length ? `<div class="card-12 col-gap8">
+      <button class="row-between" style="width:100%;" onclick="togglePerfBreakdown()">
+        <span class="c-cyan" style="font-size:11px;font-weight:700;">DESGLOSE POR TEMPORALIDAD (${breakdown.length})</span>
+        <span class="sec" style="display:inline-flex;">${state.perfShowBreakdown ? SF.chevUp : SF.chevDown}</span>
+      </button>
+      ${state.perfShowBreakdown ? breakdown.map(st => {
+        const pos = st.pnl >= 0;
+        return `<div class="row-between" style="font-size:12px;padding:3px 0;">
+          <span><strong>${esc(st.label)}</strong> <span class="sec num">${st.wins}/${st.count}</span></span>
+          <span class="num" style="font-size:11px;color:rgba(255,255,255,0.85);">$${fmtNum(st.inv, 0)} → $${fmtNum(st.fin, 2)}</span>
+          <span class="num" style="font-weight:700;color:${pos ? "var(--green)" : "var(--red)"};">${pos ? "+" : "-"}$${fmtNum(Math.abs(st.pnl), 2)}</span>
+        </div>`;
+      }).join("") : ""}
+    </div>` : ""}
+
+    <div class="col-gap6">
+      <div class="c-cyan" style="font-size:10px;font-weight:700;">AVANCE POR PERIODO ($100 USD POR SEÑAL)</div>
+      <div class="ios-seg">
+        <button class="ios-seg-btn ${state.perfGroupBy === "day" ? "active" : ""}" onclick="setPerfGroupBy('day')">Por Día</button>
+        <button class="ios-seg-btn ${state.perfGroupBy === "week" ? "active" : ""}" onclick="setPerfGroupBy('week')">Por Semana</button>
+        <button class="ios-seg-btn ${state.perfGroupBy === "month" ? "active" : ""}" onclick="setPerfGroupBy('month')">Por Mes</button>
+      </div>
+    </div>
+
+    ${periods.length ? periods.map((grp, idx) => {
+      const toggled = Boolean(state.perfToggledPeriods[grp.key]);
+      const isOpen = idx === 0 ? !toggled : toggled;
+      const pos = grp.pnl >= 0;
+      const col = pos ? "var(--green)" : "var(--red)";
+      return `<div class="acc-card ${isOpen ? "open" : ""}">
+        <button class="acc-head" onclick="togglePerfPeriod('${esc(grp.key)}')">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+            <div class="row-gap">
+              <span class="c-cyan" style="display:inline-flex;">${SF.calendar}</span>
+              <span style="font-size:15px;font-weight:700;color:#fff;">${esc(grp.title)}</span>
+            </div>
+            <div class="sec num" style="font-size:11px;">${grp.trades.length} señales · $${fmtNum(grp.inv, 0)} → $${fmtNum(grp.fin, 2)} · ${grp.wins}G / ${grp.losses}P</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+            <span class="num" style="font-size:15px;font-weight:700;color:${col};">${pos ? "+" : "-"}$${fmtNum(Math.abs(grp.pnl), 2)}</span>
+            <span class="num" style="font-size:11px;font-weight:700;color:${col};padding:1px 6px;border-radius:5px;background:${pos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)"};">${fmtSigned(grp.roi, 2)}%</span>
+          </div>
+          <span style="color:${isOpen ? "var(--cyan)" : "var(--secondary)"};display:inline-flex;">${isOpen ? SF.chevDown : SF.chevRight}</span>
+        </button>
+
+        ${isOpen ? `<div class="col-gap6">` + grp.trades.map(t => {
+          const p = t.pred;
+          const tPos = t.pnl >= 0;
+          const tCol = tPos ? "var(--green)" : "var(--red)";
+          const dirTxt = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LAT");
+          const trId = registerTrace({
+            title: `Paper Trading ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
+            trafficLight: t.isHit ? "green" : "red",
+            sourceName: engineBadgeTitle(p.engine_type),
+            sourceUrl: null,
+            bias: null,
+            trace: p.traceability,
+            extraNote: p.autopsy_note,
+          });
+          return `<div class="trade-row">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+              <div class="row-gap" style="gap:5px;flex-wrap:wrap;">
+                <span style="font-size:15px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
+                <span style="font-size:10px;font-weight:700;color:var(--cyan);padding:2px 5px;border-radius:5px;background:rgba(61,189,249,0.14);">${esc(engineShortLabel(p.engine_type))}</span>
+                <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction == "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
+                <span style="font-size:9px;font-weight:700;color:${t.isHit ? "var(--green)" : "var(--red)"};padding:2px 5px;border-radius:4px;background:${t.isHit ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">${t.isHit ? "GANÓ" : "PERDIÓ"}</span>
+              </div>
+              <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · $100 → $${fmtNum(t.endValue, 2)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+              <span class="num" style="font-size:12px;font-weight:700;color:${tCol};">${tPos ? "+" : "-"}$${fmtNum(Math.abs(t.pnl), 2)}</span>
+              <span class="num" style="font-size:11px;color:${tCol};">${fmtSigned(t.adjRet, 2)}%</span>
+            </div>
+            <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
+          </div>`;
+        }).join("") + `</div>` : ""}
+      </div>`;
+    }).join("") : `<div class="empty-card">
+      ${SF.rendimiento}
+      <div style="font-size:12px;max-width:290px;">Sin operaciones cerradas en este filtro todavía. Cuando venza una señal se suma automáticamente con base $100 USD.</div>
     </div>`}
   </div>`;
 }
@@ -2483,6 +2915,7 @@ function render() {
   if (state.tab === "watchlist") root.innerHTML = renderWatchlistTab();
   else if (state.tab === "heatmap") root.innerHTML = renderHeatmapTab();
   else if (state.tab === "search") root.innerHTML = renderSearchTab();
+  else if (state.tab === "rendimiento") root.innerHTML = renderRendimientoTab();
   else root.innerHTML = renderSeguimientoTab();
 }
 

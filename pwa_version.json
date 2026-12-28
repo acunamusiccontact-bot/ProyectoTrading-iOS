@@ -1,5 +1,5 @@
 {
-  "version": "0.2.3",
-  "notes": "v0.2.3: Clon visual 1:1 de SwiftUI (mismo logo real de Swift, NavigationStack, TabBar iOS, tarjetas, gráficas, sheets y componentes exactos).",
-  "updated_at": "2026-12-27T22:07:28Z"
+  "version": "0.2.4",
+  "notes": "v0.2.4: Clon 1:1 de Swift v0.2.2 (Seguimiento en acordeón de 2 niveles + nueva 5ta pestaña Rendimiento con Paper Trading $100 USD por día, semana y mes).",
+  "updated_at": "2026-12-28T22:54:20Z"
 }
