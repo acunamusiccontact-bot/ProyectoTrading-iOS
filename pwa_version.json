@@ -1,5 +1,5 @@
 {
-  "version": "0.2.7",
-  "notes": "v0.2.7: Solo operables (1h/4h/1D/Macro), Seguimiento en 3 vistas (Guardadas+Borrables / Actuales Hoy vs Macro / Historial 24h), Rendimiento limpio y botón Copiar Estado.",
-  "updated_at": "2026-12-30T05:47:10Z"
+  "version": "0.2.8",
+  "notes": "v0.2.8: Paridad total con v0.2.5: marcador diario HOY/AYER (Velas y Macro), filtros contextuales Velas/Macro, Historial 24h/300 con tablero semanal Lun-Vie y 1h=1mo.",
+  "updated_at": "2026-12-30T06:08:32Z"
 }
