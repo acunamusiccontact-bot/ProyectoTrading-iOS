@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.9" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.9" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.9" />
+  <link rel="manifest" href="./manifest.json?v=0.2.10" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.10" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.10" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1349,7 +1349,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.9";
+const APP_VERSION = "0.2.10";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -2980,13 +2980,31 @@ function setPerfFee(pct) {
   render();
 }
 
+function v0210SetPerfDay(d) {
+  state.perfDay = d;
+  render();
+}
+
+function v0210SetPerfScope(s) {
+  state.perfScope = s;
+  state.perfEngine = "all";
+  render();
+}
+
+function v0210ShortDay(d) {
+  const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+  return `${days[d.getDay()]} ${d.getDate()}`;
+}
+
 function renderRendimientoTab() {
   const catMap = {};
-  for (const a of state.assets) catMap[a.ticker] = a.category_slug || "tecnologia_ia";
+  for (const a of (state.assets || [])) catMap[a.ticker] = a.category_slug || "tecnologia_ia";
   const feePct = Number(state.perfFeePct ?? 0.15);
+  const isVelas = (e) => ["candle_1h", "candle_4h", "candle_1d"].includes(e);
+  const isMacro = (e) => (e || "").startsWith("macro_");
 
-  const allTrades = state.predictions
-    .filter(p => (p.status === "hit" || p.status === "miss") && isOperablePred(p))
+  const allTrades = (state.predictions || [])
+    .filter(p => (typeof isOperablePred === "function" ? isOperablePred(p) : (p.status !== "invalidated" && !["candle_5m","candle_15m"].includes(p.engine_type))) && (p.status === "hit" || p.status === "miss"))
     .map(p => {
       const raw = Number(p.simulated_return_pct ?? 0);
       const adj = p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
@@ -2996,11 +3014,13 @@ function renderRendimientoTab() {
       const netEnd = grossEnd - feeUsd;
       const netPnl = grossPnl - feeUsd;
       const netRet = adj - feePct;
-      const dt = parseDate(p.expires_at) || parseDate(p.created_at) || new Date();
+      const dt = (typeof getPredEvalDate === "function" ? getPredEvalDate(p) : null)
+        || parseDate(p.expires_at) || parseDate(p.created_at) || new Date();
       return {
         pred: p,
         cat: catMap[p.ticker] || "tecnologia_ia",
         date: dt,
+        dayKey: localDayKey(dt),
         adjRet: adj,
         netRet,
         grossEnd,
@@ -3013,17 +3033,40 @@ function renderRendimientoTab() {
     })
     .sort((a, b) => b.date.getTime() - a.date.getTime());
 
-  const scopeFiltered = allTrades.filter(t => {
+  const now = new Date();
+  const todayKey = localDayKey(now);
+  const startTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  let yDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  let yKey = localDayKey(yDate);
+  if (!allTrades.some(t => t.dayKey === yKey)) {
+    const prev = allTrades.find(t => t.date.getTime() < startTodayMs);
+    if (prev) {
+      yDate = prev.date;
+      yKey = prev.dayKey;
+    }
+  }
+
+  const curDay = state.perfDay || "today";
+  let dayFiltered = allTrades;
+  if (curDay === "today") dayFiltered = allTrades.filter(t => t.dayKey === todayKey);
+  else if (curDay === "yesterday") dayFiltered = allTrades.filter(t => t.dayKey === yKey);
+
+  const rawScope = state.perfScope || "all";
+  const curScope = (rawScope === "intraday" || rawScope === "1d") ? "velas" : rawScope;
+
+  const scopeFiltered = dayFiltered.filter(t => {
     const e = t.pred.engine_type || "";
-    if (state.perfScope === "intraday") return ["candle_1h","candle_4h"].includes(e);
-    if (state.perfScope === "1d") return e === "candle_1d";
-    if (state.perfScope === "macro") return e.startsWith("macro_");
+    if (curScope === "velas") return isVelas(e);
+    if (curScope === "macro") return isMacro(e);
     return true;
   });
 
+  const scopedFilters = typeof getScopedEngineFilters === "function" ? getScopedEngineFilters(curScope) : ENGINE_FILTERS;
+  const curEng = scopedFilters.some(f => f.id === (state.perfEngine || "all")) ? (state.perfEngine || "all") : "all";
+
   const visible = scopeFiltered.filter(t => {
-    const okEng = state.perfEngine === "all" || t.pred.engine_type === state.perfEngine;
-    const okCat = state.perfCategory === "all" || t.cat === state.perfCategory;
+    const okEng = curEng === "all" || t.pred.engine_type === curEng;
+    const okCat = (state.perfCategory || "all") === "all" || t.cat === state.perfCategory;
     return okEng && okCat;
   });
 
@@ -3048,7 +3091,7 @@ function renderRendimientoTab() {
     if (!worstTrade || t.netPnl < worstTrade.netPnl) worstTrade = t;
   }
 
-  const breakdown = ENGINE_FILTERS.filter(f => f.id !== "all").map(f => {
+  const breakdown = scopedFilters.filter(f => f.id !== "all").map(f => {
     const sub = visible.filter(t => t.pred.engine_type === f.id);
     if (!sub.length) return null;
     const inv = sub.length * 100.0;
@@ -3076,32 +3119,64 @@ function renderRendimientoTab() {
       const nPnl = nFin - inv;
       const w = g.trades.filter(t => t.isHit).length;
       return {
-        ...g,
-        inv,
-        gFin,
-        nFin,
-        fee,
-        gPnl,
-        nPnl,
+        ...g, inv, gFin, nFin, fee, gPnl, nPnl,
         nRoi: inv > 0 ? (nPnl / inv) * 100.0 : 0,
-        wins: w,
-        losses: g.trades.length - w,
+        wins: w, losses: g.trades.length - w,
       };
     })
     .sort((a, b) => b.key.localeCompare(a.key));
 
-  const activeCats = state.categories.filter(c => c.active);
+  const renderTradeRow = (t) => {
+    const p = t.pred;
+    const tPos = t.netPnl >= 0;
+    const tCol = tPos ? "var(--green)" : "var(--red)";
+    const dirTxt = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LAT");
+    const trId = registerTrace({
+      title: `Paper Trading ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
+      trafficLight: t.isHit ? "green" : "red",
+      sourceName: engineBadgeTitle(p.engine_type),
+      sourceUrl: null, bias: null,
+      trace: p.traceability, extraNote: p.autopsy_note,
+    });
+    return `<div class="trade-row">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
+        <div class="row-gap" style="gap:5px;flex-wrap:wrap;">
+          <span style="font-size:15px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
+          <span style="font-size:10px;font-weight:700;color:var(--cyan);padding:2px 5px;border-radius:5px;background:rgba(61,189,249,0.14);">${esc(engineShortLabel(p.engine_type))}</span>
+          <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction === "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
+          <span style="font-size:9px;font-weight:700;color:${t.isHit ? "var(--green)" : "var(--red)"};padding:2px 5px;border-radius:4px;background:${t.isHit ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">${t.isHit ? "GANÓ" : "PERDIÓ"}</span>
+        </div>
+        <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · Bruto ${fmtSigned(t.grossPnl, 2)} · Com -$${fmtNum(t.feeUsd, 2)}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+        <span class="num" style="font-size:12px;font-weight:700;color:${tCol};">${tPos ? "+" : "-"}$${fmtNum(Math.abs(t.netPnl), 2)}</span>
+        <span class="num" style="font-size:11px;color:${tCol};">${fmtSigned(t.netRet, 2)}%</span>
+      </div>
+      <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
+    </div>`;
+  };
+
+  const activeCats = (state.categories || []).filter(c => c.active);
   const feeOptions = [
     { val: 0.08, label: "0.08% API" },
     { val: 0.15, label: "0.15% Media" },
     { val: 0.30, label: "0.30% CFD" },
   ];
+  const todayLbl = v0210ShortDay(now);
+  const yLbl = v0210ShortDay(yDate);
+  const dayBadge = curDay === "today" ? `HOY (${todayLbl.toUpperCase()})` : (curDay === "yesterday" ? `AYER (${yLbl.toUpperCase()})` : "HISTÓRICO TOTAL");
 
-  return `<div class="large-title-wrap row-between"><h1 class="large-title">Rendimiento</h1><button class="fee-pill active" onclick="copyLiveStatus()">Copiar Estado</button></div>
+  return `<div class="large-title-wrap"><h1 class="large-title">Rendimiento</h1></div>
   <div class="page-pad tight">
+    <div class="ios-seg">
+      <button class="ios-seg-btn ${curDay === "today" ? "active" : ""}" onclick="v0210SetPerfDay('today')">Hoy (${esc(todayLbl)})</button>
+      <button class="ios-seg-btn ${curDay === "yesterday" ? "active" : ""}" onclick="v0210SetPerfDay('yesterday')">Ayer (${esc(yLbl)})</button>
+      <button class="ios-seg-btn ${curDay === "all" ? "active" : ""}" onclick="v0210SetPerfDay('all')">Todo</button>
+    </div>
+
     <div class="card-16 col-gap10" style="border:1px solid var(--border);">
       <div class="row-between">
-        <span class="c-cyan" style="font-size:10px;font-weight:700;">NETO REAL · PAPER TRADING ($100 / SEÑAL)</span>
+        <span class="c-cyan" style="font-size:10px;font-weight:700;">NETO REAL · ${esc(dayBadge)} ($100 / SEÑAL)</span>
         <span class="sec" style="font-size:11px;font-weight:700;">${visible.length} cerradas</span>
       </div>
 
@@ -3146,27 +3221,26 @@ function renderRendimientoTab() {
         </div>
         <div class="mini-metric">
           <span class="sec" style="font-size:9px;font-weight:700;">PRECISIÓN</span>
-          <span class="num" style="font-size:12px;font-weight:700;color:${winRate >= 60 ? "var(--green)" : "var(--yellow)"};">${visible.length ? Math.round(winRate) + "% (" + wins + "/" + visible.length + ")" : "—"}</span>
+          <span class="num" style="font-size:12px;font-weight:700;color:${winRate >= 80 ? "var(--green)" : (winRate >= 60 ? "var(--cyan)" : "var(--yellow)")};">${visible.length ? Math.round(winRate) + "% (" + wins + "/" + visible.length + ")" : "—"}</span>
         </div>
       </div>
 
       ${bestTrade && worstTrade ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <div style="padding:5px 8px;border-radius:8px;background:rgba(33,212,140,0.12);font-size:11px;font-weight:700;color:var(--green);" class="num">▲ Mejor neto: ${esc(bestTrade.pred.ticker)} ${fmtSigned(bestTrade.netPnl, 2)}</div>
-        <div style="padding:5px 8px;border-radius:8px;background:rgba(245,74,107,0.12);font-size:11px;font-weight:700;color:var(--red);" class="num">▼ Peor neto: ${esc(worstTrade.pred.ticker)} ${fmtSigned(worstTrade.netPnl, 2)}</div>
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(33,212,140,0.12);font-size:11px;font-weight:700;color:var(--green);" class="num">▲ Mejor: ${esc(bestTrade.pred.ticker)} ${fmtSigned(bestTrade.netPnl, 2)}</div>
+        <div style="padding:5px 8px;border-radius:8px;background:rgba(245,74,107,0.12);font-size:11px;font-weight:700;color:var(--red);" class="num">▼ Peor: ${esc(worstTrade.pred.ticker)} ${fmtSigned(worstTrade.netPnl, 2)}</div>
       </div>` : ""}
     </div>
 
-    <div class="ios-seg four">
-      <button class="ios-seg-btn ${state.perfScope === "all" ? "active" : ""}" onclick="setPerfScope('all')">Todas</button>
-      <button class="ios-seg-btn ${state.perfScope === "intraday" ? "active" : ""}" onclick="setPerfScope('intraday')">Intradía</button>
-      <button class="ios-seg-btn ${state.perfScope === "1d" ? "active" : ""}" onclick="setPerfScope('1d')">Velas 1D</button>
-      <button class="ios-seg-btn ${state.perfScope === "macro" ? "active" : ""}" onclick="setPerfScope('macro')">Macro</button>
+    <div class="ios-seg">
+      <button class="ios-seg-btn ${curScope === "all" ? "active" : ""}" onclick="v0210SetPerfScope('all')">Todas</button>
+      <button class="ios-seg-btn ${curScope === "velas" ? "active" : ""}" onclick="v0210SetPerfScope('velas')">Velas</button>
+      <button class="ios-seg-btn ${curScope === "macro" ? "active" : ""}" onclick="v0210SetPerfScope('macro')">Macro</button>
     </div>
 
     <div class="hscroll gap6">
-      ${getScopedEngineFilters(state.perfScope).map(f => {
+      ${scopedFilters.map(f => {
         const cnt = f.id === "all" ? scopeFiltered.length : scopeFiltered.filter(t => t.pred.engine_type === f.id).length;
-        const active = state.perfEngine === f.id;
+        const active = curEng === f.id;
         return `<button class="spd-chip ${active ? "active" : ""} ${!active && cnt === 0 ? "muted" : ""}" onclick="setPerfEngine('${f.id}')">
           <span>${esc(f.label)}</span>
           ${cnt > 0 ? `<span class="spd-cnt">${cnt}</span>` : ""}
@@ -3175,7 +3249,7 @@ function renderRendimientoTab() {
     </div>
 
     <div class="hscroll gap6">
-      <button class="cat-chip ${state.perfCategory === "all" ? "active" : ""}" style="padding:6px 10px;font-size:11px;" onclick="setPerfCategory('all')">Todos los sectores</button>
+      <button class="cat-chip ${(state.perfCategory || "all") === "all" ? "active" : ""}" style="padding:6px 10px;font-size:11px;" onclick="setPerfCategory('all')">Todos los sectores</button>
       ${activeCats.map(c => `<button class="cat-chip ${state.perfCategory === c.slug ? "active" : ""}" style="padding:6px 10px;font-size:11px;" onclick="setPerfCategory('${esc(c.slug)}')">${esc(c.name)}</button>`).join("")}
     </div>
 
@@ -3194,71 +3268,46 @@ function renderRendimientoTab() {
       }).join("") : ""}
     </div>` : ""}
 
-    <div class="col-gap6">
-      <div class="c-cyan" style="font-size:10px;font-weight:700;">AVANCE POR PERIODO ($100 USD · NETO TRAS ${fmtNum(feePct, 2)}%)</div>
-      <div class="ios-seg">
-        <button class="ios-seg-btn ${state.perfGroupBy === "day" ? "active" : ""}" onclick="setPerfGroupBy('day')">Por Día</button>
-        <button class="ios-seg-btn ${state.perfGroupBy === "week" ? "active" : ""}" onclick="setPerfGroupBy('week')">Por Semana</button>
-        <button class="ios-seg-btn ${state.perfGroupBy === "month" ? "active" : ""}" onclick="setPerfGroupBy('month')">Por Mes</button>
+    ${!visible.length ? `<div class="empty-card">
+      ${SF.rendimiento}
+      <div style="font-size:12px;max-width:290px;">${curDay === "today" ? "Aún no cierran predicciones hoy. En cuanto venzan las de 1h, 4h o 1D se suman aquí en tiempo real ($100 USD)." : "Sin operaciones cerradas en este filtro."}</div>
+    </div>` : (curDay !== "all" ? `
+      <div class="c-cyan" style="font-size:10px;font-weight:700;">OPERACIONES CERRADAS · ${esc(dayBadge)} (${visible.length})</div>
+      <div class="col-gap6">${visible.map(renderTradeRow).join("")}</div>
+    ` : `
+      <div class="col-gap6">
+        <div class="c-cyan" style="font-size:10px;font-weight:700;">AVANCE POR PERIODO ($100 USD · NETO TRAS ${fmtNum(feePct, 2)}%)</div>
+        <div class="ios-seg">
+          <button class="ios-seg-btn ${state.perfGroupBy === "day" ? "active" : ""}" onclick="setPerfGroupBy('day')">Por Día</button>
+          <button class="ios-seg-btn ${state.perfGroupBy === "week" ? "active" : ""}" onclick="setPerfGroupBy('week')">Por Semana</button>
+          <button class="ios-seg-btn ${state.perfGroupBy === "month" ? "active" : ""}" onclick="setPerfGroupBy('month')">Por Mes</button>
+        </div>
       </div>
-    </div>
-
-    ${periods.length ? periods.map((grp, idx) => {
-      const toggled = Boolean(state.perfToggledPeriods[grp.key]);
-      const isOpen = idx === 0 ? !toggled : toggled;
-      const pos = grp.nPnl >= 0;
-      const col = pos ? "var(--green)" : "var(--red)";
-      return `<div class="acc-card ${isOpen ? "open" : ""}">
-        <button class="acc-head" onclick="togglePerfPeriod('${esc(grp.key)}')">
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
-            <div class="row-gap">
-              <span class="c-cyan" style="display:inline-flex;">${SF.calendar}</span>
-              <span style="font-size:15px;font-weight:700;color:#fff;">${esc(grp.title)}</span>
-            </div>
-            <div class="sec num" style="font-size:11px;">${grp.trades.length} señales · $${fmtNum(grp.inv, 0)} → $${fmtNum(grp.nFin, 2)} · ${grp.wins}G / ${grp.losses}P</div>
-            <div class="sec num" style="font-size:10px;">Bruto: ${fmtSigned(grp.gPnl, 2)} · Com: -$${fmtNum(grp.fee, 2)} · Neto: ${fmtSigned(grp.nPnl, 2)}</div>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-            <span class="num" style="font-size:15px;font-weight:700;color:${col};">${pos ? "+" : "-"}$${fmtNum(Math.abs(grp.nPnl), 2)}</span>
-            <span class="num" style="font-size:11px;font-weight:700;color:${col};padding:1px 6px;border-radius:5px;background:${pos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)"};">${fmtSigned(grp.nRoi, 2)}%</span>
-          </div>
-          <span style="color:${isOpen ? "var(--cyan)" : "var(--secondary)"};display:inline-flex;">${isOpen ? SF.chevDown : SF.chevRight}</span>
-        </button>
-
-        ${isOpen ? `<div class="col-gap6">` + grp.trades.map(t => {
-          const p = t.pred;
-          const tPos = t.netPnl >= 0;
-          const tCol = tPos ? "var(--green)" : "var(--red)";
-          const dirTxt = p.direction === "up" ? "SUBE" : (p.direction === "down" ? "BAJA" : "LAT");
-          const trId = registerTrace({
-            title: `Paper Trading ${p.ticker} (${engineBadgeTitle(p.engine_type)})`,
-            trafficLight: t.isHit ? "green" : "red",
-            sourceName: engineBadgeTitle(p.engine_type),
-            sourceUrl: null, bias: null,
-            trace: p.traceability, extraNote: p.autopsy_note,
-          });
-          return `<div class="trade-row">
+      ${periods.map((grp, idx) => {
+        const toggled = Boolean((state.perfToggledPeriods || {})[grp.key]);
+        const isOpen = idx === 0 ? !toggled : toggled;
+        const pos = grp.nPnl >= 0;
+        const col = pos ? "var(--green)" : "var(--red)";
+        return `<div class="acc-card ${isOpen ? "open" : ""}">
+          <button class="acc-head" onclick="togglePerfPeriod('${esc(grp.key)}')">
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;">
-              <div class="row-gap" style="gap:5px;flex-wrap:wrap;">
-                <span style="font-size:15px;font-weight:700;color:#fff;">${esc(p.ticker)}</span>
-                <span style="font-size:10px;font-weight:700;color:var(--cyan);padding:2px 5px;border-radius:5px;background:rgba(61,189,249,0.14);">${esc(engineShortLabel(p.engine_type))}</span>
-                <span style="font-size:10px;font-weight:700;color:${p.direction === "up" ? "var(--green)" : (p.direction === "down" ? "var(--red)" : "var(--yellow)")};">${dirTxt}</span>
-                <span style="font-size:9px;font-weight:700;color:${t.isHit ? "var(--green)" : "var(--red)"};padding:2px 5px;border-radius:4px;background:${t.isHit ? "rgba(33,212,140,0.16)" : "rgba(245,74,107,0.16)"};">${t.isHit ? "GANÓ" : "PERDIÓ"}</span>
+              <div class="row-gap">
+                <span class="c-cyan" style="display:inline-flex;">${SF.calendar}</span>
+                <span style="font-size:15px;font-weight:700;color:#fff;">${esc(grp.title)}</span>
               </div>
-              <div class="sec num" style="font-size:11px;">$${fmtNum(p.entry_price ?? 0, 2)} → $${fmtNum(p.actual_exit_price ?? 0, 2)} · Bruto ${fmtSigned(t.grossPnl, 2)} · Com -$${fmtNum(t.feeUsd, 2)}</div>
+              <div class="sec num" style="font-size:11px;">${grp.trades.length} señales · $${fmtNum(grp.inv, 0)} → $${fmtNum(grp.nFin, 2)} · ${grp.wins}G / ${grp.losses}P</div>
+              <div class="sec num" style="font-size:10px;">Bruto: ${fmtSigned(grp.gPnl, 2)} · Com: -$${fmtNum(grp.fee, 2)} · Neto: ${fmtSigned(grp.nPnl, 2)}</div>
             </div>
             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
-              <span class="num" style="font-size:12px;font-weight:700;color:${tCol};">${tPos ? "+" : "-"}$${fmtNum(Math.abs(t.netPnl), 2)}</span>
-              <span class="num" style="font-size:11px;color:${tCol};">${fmtSigned(t.netRet, 2)}%</span>
+              <span class="num" style="font-size:15px;font-weight:700;color:${col};">${pos ? "+" : "-"}$${fmtNum(Math.abs(grp.nPnl), 2)}</span>
+              <span class="num" style="font-size:11px;font-weight:700;color:${col};padding:1px 6px;border-radius:5px;background:${pos ? "rgba(33,212,140,0.15)" : "rgba(245,74,107,0.15)"};">${fmtSigned(grp.nRoi, 2)}%</span>
             </div>
-            <button class="info-btn" onclick="openTrace('${trId}')">${SF.info}</button>
-          </div>`;
-        }).join("") + `</div>` : ""}
-      </div>`;
-    }).join("") : `<div class="empty-card">
-      ${SF.rendimiento}
-      <div style="font-size:12px;max-width:290px;">Sin operaciones cerradas en este filtro todavía. Cuando venza una señal se suma automáticamente con base $100 USD.</div>
-    </div>`}
+            <span style="color:${isOpen ? "var(--cyan)" : "var(--secondary)"};display:inline-flex;">${isOpen ? SF.chevDown : SF.chevRight}</span>
+          </button>
+          ${isOpen ? `<div class="col-gap6">${grp.trades.map(renderTradeRow).join("")}</div>` : ""}
+        </div>`;
+      }).join("")}
+    `)}
   </div>`;
 }
 
