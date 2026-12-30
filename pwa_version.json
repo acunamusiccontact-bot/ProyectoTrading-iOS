@@ -1,5 +1,5 @@
 {
-  "version": "0.2.8",
-  "notes": "v0.2.8: Paridad total con v0.2.5: marcador diario HOY/AYER (Velas y Macro), filtros contextuales Velas/Macro, Historial 24h/300 con tablero semanal Lun-Vie y 1h=1mo.",
-  "updated_at": "2026-12-30T06:08:32Z"
+  "version": "0.2.9",
+  "notes": "v0.2.9: Paridad con Swift v0.2.6: marcador superior en 2 tarjetas grandes (Precisión y Aciertos) con Velas azul, Macro índigo, Total verde y bloque Ayer centrado con 3 métricas.",
+  "updated_at": "2026-12-30T06:15:20Z"
 }

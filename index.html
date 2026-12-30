@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.8" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.8" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.8" />
+  <link rel="manifest" href="./manifest.json?v=0.2.9" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.9" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.9" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1349,7 +1349,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.8";
+const APP_VERSION = "0.2.9";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -2500,6 +2500,7 @@ function getPaperBucket(dateObj, mode) {
 }
 
 function renderSeguimientoTab() {
+  const MACRO_INDIGO = "#8F73FA";
   const ops = (state.predictions || []).filter(isOperablePred);
   const now = new Date();
   const nowMs = now.getTime();
@@ -2528,14 +2529,18 @@ function renderSeguimientoTab() {
 
   const todayEval = allEval.filter(p => { const d = getPredEvalDate(p); return d && localDayKey(d) === todayKey; });
   const todayHits = todayEval.filter(p => p.status === "hit").length;
-  const todayPct = todayEval.length ? Math.round((todayHits / todayEval.length) * 100) : 0;
+  const todayTotalPct = todayEval.length ? Math.round((todayHits / todayEval.length) * 100) : 0;
 
   const todayVHits = todayEval.filter(p => isVelas(p.engine_type) && p.status === "hit").length;
   const todayVClosed = todayEval.filter(p => isVelas(p.engine_type)).length;
+  const todayVPct = todayVClosed ? Math.round((todayVHits / todayVClosed) * 100) : 0;
   const todayVTotal = todayVClosed + activeVelas.length;
+
   const todayMHits = todayEval.filter(p => isMacro(p.engine_type) && p.status === "hit").length;
   const todayMClosed = todayEval.filter(p => isMacro(p.engine_type)).length;
+  const todayMPct = todayMClosed ? Math.round((todayMHits / todayMClosed) * 100) : 0;
   const todayMTotal = todayMClosed + activeMacro.length;
+  const todayAllTotal = todayVTotal + todayMTotal;
 
   let yList = allEval.filter(p => { const d = getPredEvalDate(p); return d && localDayKey(d) === ydayKey; });
   const startTodayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -2547,9 +2552,17 @@ function renderSeguimientoTab() {
       yList = prev.filter(p => localDayKey(getPredEvalDate(p)) === maxKey);
     }
   }
-  const yHits = yList.filter(p => p.status === "hit").length;
-  const yPctTxt = yList.length ? `Ayer: ${Math.round((yHits / yList.length) * 100)}%` : "Ayer: —";
-  const yHitsTxt = yList.length ? `Ayer: ${yHits}/${yList.length}` : "Ayer: 0/0";
+  const yVList = yList.filter(p => isVelas(p.engine_type));
+  const yMList = yList.filter(p => isMacro(p.engine_type));
+  const yVHits = yVList.filter(p => p.status === "hit").length;
+  const yVTot = yVList.length;
+  const yMHits = yMList.filter(p => p.status === "hit").length;
+  const yMTot = yMList.length;
+  const yTHits = yVHits + yMHits;
+  const yTTot = yVTot + yMTot;
+  const yVPct = yVTot ? Math.round((yVHits / yVTot) * 100) + "%" : "—";
+  const yMPct = yMTot ? Math.round((yMHits / yMTot) * 100) + "%" : "—";
+  const yTPct = yTTot ? Math.round((yTHits / yTTot) * 100) + "%" : "—";
 
   const mon = getWeekMondayLocal(now);
   const dayNames = ["Lun","Mar","Mié","Jue","Vie"];
@@ -2679,22 +2692,53 @@ function renderSeguimientoTab() {
     </div>
   </div>
   <div class="page-pad tight">
-    <div class="mini-metric-grid">
-      <div class="mini-metric" style="align-items:stretch;gap:3px;">
-        <span class="sec num" style="font-size:9px;font-weight:700;text-align:left;">${yPctTxt}</span>
-        <span class="sec" style="font-size:9px;font-weight:700;text-align:center;">PRECISIÓN HOY</span>
-        <span class="num" style="font-size:20px;font-weight:700;text-align:center;color:${todayEval.length && todayPct >= 80 ? "var(--green)" : "var(--cyan)"};">${todayPct}%</span>
-      </div>
-      <div class="mini-metric" style="align-items:stretch;gap:3px;">
-        <span class="sec num" style="font-size:9px;font-weight:700;text-align:left;">${yHitsTxt}</span>
-        <span class="sec" style="font-size:9px;font-weight:700;text-align:center;">ACIERTOS HOY</span>
-        <div class="num" style="font-size:11px;font-weight:700;text-align:center;white-space:nowrap;">
-          <span style="color:var(--green);">V:${todayVHits}/${todayVTotal}</span> <span class="sec">·</span> <span style="color:var(--cyan);">M:${todayMHits}/${todayMTotal}</span>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="card-12" style="display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--border);border-radius:14px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:8px;background:rgba(10,13,20,0.55);">
+          <span class="sec" style="font-size:8px;font-weight:700;">AYER</span>
+          <div class="num" style="font-size:9.5px;font-weight:700;white-space:nowrap;">
+            <span style="color:var(--cyan);">V:${yVPct}</span> <span class="sec">·</span> <span style="color:${MACRO_INDIGO};">M:${yMPct}</span> <span class="sec">·</span> <span style="color:var(--green);">T:${yTPct}</span>
+          </div>
+        </div>
+        <div class="sec" style="font-size:9.5px;font-weight:700;text-align:center;">PRECISIÓN HOY</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:8px;background:rgba(61,189,249,0.10);">
+            <span style="font-size:8px;font-weight:700;color:var(--cyan);">VELAS</span>
+            <span class="num" style="font-size:14px;font-weight:700;color:var(--cyan);">${todayVPct}%</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:8px;background:rgba(143,115,250,0.13);">
+            <span style="font-size:8px;font-weight:700;color:${MACRO_INDIGO};">MACRO</span>
+            <span class="num" style="font-size:14px;font-weight:700;color:${MACRO_INDIGO};">${todayMPct}%</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:2px;">
+          <span style="font-size:8.5px;font-weight:700;color:rgba(33,212,140,0.85);">TOTAL</span>
+          <span class="rounded num" style="font-size:25px;font-weight:700;color:var(--green);line-height:1.1;">${todayTotalPct}%</span>
         </div>
       </div>
-      <div class="mini-metric" style="align-items:center;justify-content:center;gap:4px;">
-        <span class="sec" style="font-size:9px;font-weight:700;">GUARDADAS</span>
-        <span class="num" style="font-size:20px;font-weight:700;color:${flaggedSaved.length ? "#ff9f0a" : "var(--yellow)"};">${savedPool.length}</span>
+
+      <div class="card-12" style="display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid var(--border);border-radius:14px;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:8px;background:rgba(10,13,20,0.55);">
+          <span class="sec" style="font-size:8px;font-weight:700;">AYER</span>
+          <div class="num" style="font-size:9px;font-weight:700;white-space:nowrap;">
+            <span style="color:var(--cyan);">V:${yVHits}/${yVTot}</span> <span class="sec">·</span> <span style="color:${MACRO_INDIGO};">M:${yMHits}/${yMTot}</span> <span class="sec">·</span> <span style="color:var(--green);">T:${yTHits}/${yTTot}</span>
+          </div>
+        </div>
+        <div class="sec" style="font-size:9.5px;font-weight:700;text-align:center;">ACIERTOS HOY</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:8px;background:rgba(61,189,249,0.10);">
+            <span style="font-size:8px;font-weight:700;color:var(--cyan);">VELAS</span>
+            <span class="num" style="font-size:13px;font-weight:700;color:var(--cyan);">${todayVHits}/${todayVTotal}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:8px;background:rgba(143,115,250,0.13);">
+            <span style="font-size:8px;font-weight:700;color:${MACRO_INDIGO};">MACRO</span>
+            <span class="num" style="font-size:13px;font-weight:700;color:${MACRO_INDIGO};">${todayMHits}/${todayMTotal}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:2px;">
+          <span style="font-size:8.5px;font-weight:700;color:rgba(33,212,140,0.85);">TOTAL</span>
+          <span class="rounded num" style="font-size:25px;font-weight:700;color:var(--green);line-height:1.1;">${todayHits}/${todayAllTotal}</span>
+        </div>
       </div>
     </div>
 
@@ -2706,7 +2750,7 @@ function renderSeguimientoTab() {
     </div>
 
     <div class="ios-seg">
-      <button class="ios-seg-btn ${isSavedMode ? "active" : ""}" onclick="v028SetSegMode('saved')">Guardadas (${savedPool.length})</button>
+      <button class="ios-seg-btn ${isSavedMode ? "active" : ""}" onclick="v028SetSegMode('saved')">Guardadas (${savedPool.length}${flaggedSaved.length ? " ⚠" : ""})</button>
       <button class="ios-seg-btn ${isActMode ? "active" : ""}" onclick="v028SetSegMode('active')">Actuales (${activePool.length})</button>
       <button class="ios-seg-btn ${isHistMode ? "active" : ""}" onclick="v028SetSegMode('history')">Historial (${hist24.length})</button>
     </div>
