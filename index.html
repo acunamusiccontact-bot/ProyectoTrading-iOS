@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.6" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.6" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.6" />
+  <link rel="manifest" href="./manifest.json?v=0.2.7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.7" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.7" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1349,7 +1349,7 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.6";
+const APP_VERSION = "0.2.7";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
@@ -1407,8 +1407,6 @@ const HEATMAP_WINDOWS = ["5m", "1h", "Hoy", "1S", "1M", "1A", "5A"];
 
 const ENGINE_FILTERS = [
   { id: "all", label: "Todas" },
-  { id: "candle_5m", label: "5m" },
-  { id: "candle_15m", label: "15m" },
   { id: "candle_1h", label: "1h" },
   { id: "candle_4h", label: "4h" },
   { id: "candle_1d", label: "1D" },
@@ -1507,6 +1505,7 @@ const state = {
   perfToggledPeriods: {},
   perfShowBreakdown: false,
   perfFeePct: 0.15,
+  segHorizon: 'all',
   // Inline UI states
   glossarySel: {},
   relExpanded: {},
@@ -1642,7 +1641,7 @@ async function refreshAll(silent = false) {
       sbGet("categories?select=*&order=sort_order.asc"),
       sbGet("assets?select=*&order=rank.asc"),
       sbGet("news_items?select=*&order=published_at.desc&limit=140"),
-      sbGet("predictions?select=*&status=neq.invalidated&order=confidence_pct.desc&limit=500"),
+      sbGet("predictions?select=*&status=neq.invalidated&engine_type=not.in.(candle_5m,candle_15m)&order=created_at.desc&limit=1000"),
       sbGet("action_reactions?select=*&order=ts_utc.desc&limit=40"),
       sbGet("source_health?select=*&order=red_strikes.desc"),
     ]);
@@ -2502,8 +2501,8 @@ function getPaperBucket(dateObj, mode) {
 
 function renderSeguimientoTab() {
   const visiblePool = state.predictions.filter(isVisibleInSeguimiento);
-  const recentEvaluated = visiblePool.filter(p => p.status === "hit" || p.status === "miss");
-  const allEvaluated = state.predictions.filter(p => p.status === "hit" || p.status === "miss");
+  const recentEvaluated = visiblePool.filter(p => (p.status === "hit" || p.status === "miss") && isOperablePred(p));
+  const allEvaluated = state.predictions.filter(p => (p.status === "hit" || p.status === "miss") && isOperablePred(p));
   const hits = allEvaluated.filter(p => p.status === "hit").length;
   const accuracyPct = allEvaluated.length ? (hits / allEvaluated.length) * 100.0 : 0;
 
@@ -2682,6 +2681,49 @@ function renderSeguimientoTab() {
   </div>`;
 }
 
+
+function isOperablePred(p) {
+  return p && p.status !== "invalidated" && p.engine_type !== "candle_5m" && p.engine_type !== "candle_15m";
+}
+function setSegHorizon(h) {
+  state.segHorizon = h;
+  render();
+}
+function copyLiveStatus() {
+  const ops = (state.predictions || []).filter(isOperablePred);
+  const saved = ops.filter(p => p.in_watchlist);
+  const borrables = saved.filter(p => p.status === "active" && p.uncertainty_flag);
+  const active = ops.filter(p => p.status === "active");
+  const hoy = active.filter(p => ["candle_1h","candle_4h","candle_1d"].includes(p.engine_type));
+  const macro = active.filter(p => (p.engine_type || "").startsWith("macro_"));
+  const evals = ops.filter(p => (p.status === "hit" || p.status === "miss") && isOperablePred(p));
+  const hits = evals.filter(p => p.status === "hit").length;
+  const pct = evals.length ? (hits / evals.length) * 100 : 0;
+  let gross = 0;
+  for (const p of evals) {
+    const raw = Number(p.simulated_return_pct || 0);
+    gross += p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
+  }
+  const feePct = Number(state.perfFeePct ?? 0.15);
+  const fee = evals.length * feePct;
+  const net = gross - fee;
+  const txt = [
+    `=== PROYECTO TRADING (PWA v${APP_VERSION}) ===`,
+    `Sync: ${state.lastSyncText || "En vivo"} | Activos: ${(state.assets || []).length}`,
+    `Actuales vigentes: ${active.length} (Hoy/Mañana: ${hoy.length} | Macro: ${macro.length})`,
+    `Guardadas espejo: ${saved.length} (Por revisar/Borrables: ${borrables.length})`,
+    `Precisión operable: ${hits}/${evals.length} (${pct.toFixed(1)}%)`,
+    `Paper ($100 · ${feePct.toFixed(2)}%): Bruto ${gross >= 0 ? "+" : ""}${gross.toFixed(2)} | Com -$${fee.toFixed(2)} | Neto ${net >= 0 ? "+" : ""}${net.toFixed(2)}`
+  ].join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Estado copiado (pégalo en el chat)")).catch(() => {
+      window.prompt("Copia el estado:", txt);
+    });
+  } else {
+    window.prompt("Copia el estado:", txt);
+  }
+}
+
 function setPerfFee(pct) {
   state.perfFeePct = Number(pct);
   render();
@@ -2693,7 +2735,7 @@ function renderRendimientoTab() {
   const feePct = Number(state.perfFeePct ?? 0.15);
 
   const allTrades = state.predictions
-    .filter(p => p.status === "hit" || p.status === "miss")
+    .filter(p => (p.status === "hit" || p.status === "miss") && isOperablePred(p))
     .map(p => {
       const raw = Number(p.simulated_return_pct ?? 0);
       const adj = p.direction === "down" ? -raw : (p.direction === "up" ? raw : 0);
@@ -2722,7 +2764,7 @@ function renderRendimientoTab() {
 
   const scopeFiltered = allTrades.filter(t => {
     const e = t.pred.engine_type || "";
-    if (state.perfScope === "intraday") return ["candle_5m","candle_15m","candle_1h","candle_4h"].includes(e);
+    if (state.perfScope === "intraday") return ["candle_1h","candle_4h"].includes(e);
     if (state.perfScope === "1d") return e === "candle_1d";
     if (state.perfScope === "macro") return e.startsWith("macro_");
     return true;
@@ -2804,7 +2846,7 @@ function renderRendimientoTab() {
     { val: 0.30, label: "0.30% CFD" },
   ];
 
-  return `<div class="large-title-wrap"><h1 class="large-title">Rendimiento</h1></div>
+  return `<div class="large-title-wrap row-between"><h1 class="large-title">Rendimiento</h1><button class="fee-pill active" onclick="copyLiveStatus()">Copiar Estado</button></div>
   <div class="page-pad tight">
     <div class="card-16 col-gap10" style="border:1px solid var(--border);">
       <div class="row-between">

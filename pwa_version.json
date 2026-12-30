@@ -1,5 +1,5 @@
 {
-  "version": "0.2.6",
-  "notes": "v0.2.6: Pestaña Rendimiento con Bruto, Comisión/Spread estimado (0.15% por defecto, ajustable 0.08%/0.15%/0.30%) y Neto Real por operación, temporalidad y periodo.",
-  "updated_at": "2026-12-28T23:51:57Z"
+  "version": "0.2.7",
+  "notes": "v0.2.7: Solo operables (1h/4h/1D/Macro), Seguimiento en 3 vistas (Guardadas+Borrables / Actuales Hoy vs Macro / Historial 24h), Rendimiento limpio y botón Copiar Estado.",
+  "updated_at": "2026-12-30T05:47:10Z"
 }
