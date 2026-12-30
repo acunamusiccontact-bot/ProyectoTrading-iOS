@@ -15,6 +15,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.2.5",
+          "buildVersion": "8",
+          "date": "2026-12-30T06:04:25Z",
+          "localizedDescription": "v0.2.5: Motor Precisión V04 (consenso único, méritos/castigos, confluencia noticias/Macro, 1h=1mo), marcador diario HOY/AYER (Velas y Macro), filtros contextuales e Historial 24h/300 con barra Lun-Vie.",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.2.5/ProyectoTrading_v0.2.5.ipa",
+          "size": 804473,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.4",
           "buildVersion": "7",
           "date": "2026-12-30T05:46:47Z",
