@@ -15,6 +15,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.2.6",
+          "buildVersion": "9",
+          "date": "2026-12-30T06:15:02Z",
+          "localizedDescription": "v0.2.6: Nuevo marcador superior en Seguimiento con 2 tarjetas grandes (Precisión y Aciertos), 3 colores (Velas azul, Macro índigo, Total verde grande) y bloque Ayer centrado con 3 métricas.",
+          "downloadURL": "https://github.com/acunamusiccontact-bot/ProyectoTrading-iOS/releases/download/v0.2.6/ProyectoTrading_v0.2.6.ipa",
+          "size": 810132,
+          "minOSVersion": "17.0"
+        },
+        {
           "version": "0.2.5",
           "buildVersion": "8",
           "date": "2026-12-30T06:04:25Z",
