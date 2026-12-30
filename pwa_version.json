@@ -1,5 +1,5 @@
 {
-  "version": "0.2.10",
-  "notes": "v0.2.10: Paridad con Swift v0.2.7: selector superior Hoy / Ayer / Todo en Rendimiento (arranca en Hoy en tiempo real sin mezclar días) y solo operables.",
-  "updated_at": "2026-12-30T16:30:12Z"
+  "version": "0.2.11",
+  "notes": "v0.2.11: Barra inferior flotante iOS 26 Liquid Glass (sin bloque vacío abajo), íconos más grandes, selectores tipo píldora y Rendimiento alineado 1:1 con Swift.",
+  "updated_at": "2026-12-30T17:19:33Z"
 }

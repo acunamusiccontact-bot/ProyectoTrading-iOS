@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Trading" />
   <meta name="theme-color" content="#0A0D14" />
   <title>Proyecto Trading</title>
-  <link rel="manifest" href="./manifest.json?v=0.2.10" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.10" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.10" />
+  <link rel="manifest" href="./manifest.json?v=0.2.11" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=0.2.11" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=0.2.11" />
   <style>
     :root {
       /* Theme exacto de Components.swift */
@@ -1290,7 +1290,151 @@
       color: #fff;
     }
 
-  </style>
+  
+
+/* === IOS26_LIQUID_GLASS_BEGIN === */
+.tabbar {
+  position: fixed !important;
+  left: 14px !important;
+  right: 14px !important;
+  bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px)) !important;
+  width: auto !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  padding: 5px 6px !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: 2px !important;
+  border-radius: 999px !important;
+  background: rgba(24, 30, 42, 0.74) !important;
+  backdrop-filter: blur(28px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  z-index: 95 !important;
+  overflow: hidden !important;
+}
+
+.tabbar > button, .tab-btn {
+  height: 52px !important;
+  min-height: 52px !important;
+  width: 100% !important;
+  padding: 4px 2px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  background: transparent !important;
+  border: none !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.tabbar > button, .tab-btn:active {
+  transform: scale(0.95) !important;
+}
+
+.tabbar > button, .tab-btn.active {
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  color: #3DBDF9 !important;
+}
+
+.tabbar svg {
+  width: 23px !important;
+  height: 23px !important;
+  flex-shrink: 0 !important;
+  stroke-width: 2 !important;
+}
+
+.tabbar > button, .tab-btn span {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+}
+
+/* Espacio limpio abajo para que ninguna tarjeta quede tapada por la cápsula */
+.page-pad {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* Selectores segmentados redondeados estilo iOS 26 */
+.ios-seg {
+  border-radius: 999px !important;
+  padding: 3px !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.ios-seg-btn {
+  border-radius: 999px !important;
+  padding: 7px 6px !important;
+  font-weight: 600 !important;
+  transition: background 0.18s ease, color 0.18s ease !important;
+}
+
+.ios-seg-btn.active {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Tarjeta Rendimiento alineada 1:1 con Swift */
+.mini-metric {
+  align-items: center !important;
+  text-align: center !important;
+  justify-content: center !important;
+  padding: 8px 4px !important;
+  border-radius: 10px !important;
+}
+
+.mini-metric > span:first-child {
+  white-space: nowrap !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.01em !important;
+}
+
+.fee-pill-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+}
+
+.fee-pill-row > span:first-child {
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+  max-width: 68px !important;
+  flex-shrink: 1 !important;
+}
+
+.fee-pill {
+  white-space: nowrap !important;
+  padding: 5px 8px !important;
+  font-size: 10.5px !important;
+  border-radius: 999px !important;
+  flex-shrink: 0 !important;
+}
+
+.empty-card {
+  padding: 26px 18px !important;
+}
+/* === IOS26_LIQUID_GLASS_END === */
+
+</style>
 </head>
 <body>
   <div id="app">
@@ -1349,14 +1493,14 @@
   </div>
 
 <script>
-const APP_VERSION = "0.2.10";
+const APP_VERSION = "0.2.11";
 const SUPABASE_URL = "https://gdmorretwmvcsowqatcw.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbW9ycmV0d212Y3Nvd3FhdGN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMzY1OTIsImV4cCI6MjExMzkxMjU5Mn0.8wvpaVFLWuNgVcrzeUDC535YbFWChwFKB92xlCwzyWw";
 
 /* ====== SF Symbols SVG calcados ====== */
 const SF = {
   watchlist: `<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M6.5 15.5l4-4 3 3 5.5-6.5"/><path d="M16 8h3v3"/></svg>`,
-  heatmap: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="3" width="5.2" height="5.2" rx="1.2"/><rect x="3" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="9.4" width="5.2" height="5.2" rx="1.2"/><rect x="3" y="15.8" width="5.2" height="5.2" rx="1.2"/><rect x="9.4" y="15.8" width="5.2" height="5.2" rx="1.2"/><rect x="15.8" y="15.8" width="5.2" height="5.2" rx="1.2"/></svg>`,
+  heatmap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5"/><path d="M9 3L5 7l4 4"/><path d="M4 17h15"/><path d="M15 13l4 4-4 4"/></svg>`,
   search: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.8"/><path d="M20 20l-4.2-4.2"/></svg>`,
   bookmarkFill: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 3.5A2.5 2.5 0 0 1 9 1h6a2.5 2.5 0 0 1 2.5 2.5v18.1a.9.9 0 0 1-1.45.71L12 18.8l-4.05 3.51a.9.9 0 0 1-1.45-.71V3.5z"/></svg>`,
   bookmark: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6.5 3.5A2 2 0 0 1 8.5 1.5h7a2 2 0 0 1 2 2v18l-5.5-4.3L6.5 21.5v-18z"/></svg>`,
