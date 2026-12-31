@@ -1,5 +1,5 @@
 {
-  "version": "0.2.13",
-  "notes": "v0.2.13: La etiqueta de versión en Watchlist ahora es morada cuando la app está actualizada.",
-  "updated_at": "2026-12-31T06:01:19Z"
+  "version": "0.2.14",
+  "notes": "v0.2.14: Seguimiento ya solo se mueve hacia arriba y abajo, sin botones repetidos junto al título.",
+  "updated_at": "2026-12-31T06:09:58Z"
 }
