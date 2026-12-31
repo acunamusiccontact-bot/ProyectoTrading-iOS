@@ -1,5 +1,5 @@
 {
-  "version": "0.2.11",
-  "notes": "v0.2.11: Barra inferior flotante iOS 26 Liquid Glass (sin bloque vacío abajo), íconos más grandes, selectores tipo píldora y Rendimiento alineado 1:1 con Swift.",
-  "updated_at": "2026-12-30T17:19:33Z"
+  "version": "0.2.12",
+  "notes": "v0.2.12: Botón Estado restaurado en Seguimiento, Rendimiento limpio (solo Hoy y Ayer) y refresco 45s en paridad 1:1 con Swift v0.2.8.",
+  "updated_at": "2026-12-31T02:59:27Z"
 }
