@@ -1,5 +1,5 @@
 {
-  "version": "0.2.12",
-  "notes": "v0.2.12: Botón Estado restaurado en Seguimiento, Rendimiento limpio (solo Hoy y Ayer) y refresco 45s en paridad 1:1 con Swift v0.2.8.",
-  "updated_at": "2026-12-31T02:59:27Z"
+  "version": "0.2.13",
+  "notes": "v0.2.13: La etiqueta de versión en Watchlist ahora es morada cuando la app está actualizada.",
+  "updated_at": "2026-12-31T06:01:19Z"
 }
